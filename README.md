@@ -92,7 +92,7 @@ works together with the filters.
 
 ```php
 new Options(searchable: false);                       // no search box on this table
-new Options(searchPlaceholder: 'Search students');    // another hint
+new Options(searchPlaceholder: 'Search customers');    // another hint
 ```
 
 `tableui.search.enabled` in the config turns it off for all tables.

@@ -389,7 +389,7 @@ final class ColumnInference
         }
 
         /**
-         * Laravel/MySQL often stores flags as {@code tinyint(1)} under names like {@code former_student}
+         * Laravel/MySQL often stores flags as {@code tinyint(1)} under names like {@code former_member}
          * (not {@code is_*}). Require flag-like samples so we do not treat unrelated integers as booleans.
          */
         if (str_starts_with($keyLower, 'former_')) {

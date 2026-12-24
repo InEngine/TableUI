@@ -18,18 +18,18 @@ use InEngine\TableUI\Options;
 use InEngine\TableUI\Table;
 
 $table = Table::fromCollection(
-    Student::query()->select(['id', 'last_name', 'email'])->orderBy('last_name')->limit(500)->get(),
+    Customer::query()->select(['id', 'last_name', 'email'])->orderBy('last_name')->limit(500)->get(),
     new Columns([new TextColumn('last_name'), new EmailColumn('email')]),
-    new Options(defaultSortColumn: 'last_name', searchPlaceholder: 'Search students'),
+    new Options(defaultSortColumn: 'last_name', searchPlaceholder: 'Search customers'),
     new Actions([
-        new RowLinkAction(target: '/students/{id}'),
-        new ViewAction('Open', '/students/{id}'),
+        new RowLinkAction(target: '/customers/{id}'),
+        new ViewAction('Open', '/customers/{id}'),
     ]),
 );
 ```
 
 ```blade
-<livewire:tableui.table :table="$table" empty-message="No students yet." />
+<livewire:tableui.table :table="$table" empty-message="No customers yet." />
 ```
 
 Only the columns, the model key and the action id are sent to the browser. A value that is not a column cannot be used in a closure, in `rowEmphasis` or in a link. The table is built once: it does not follow later changes of `$table`. Give the tag a new `wire:key` to build it again.
@@ -44,12 +44,12 @@ use InEngine\TableUI\ActionTypes\ActionResponse;
 use InEngine\TableUI\ActionTypes\DeleteAction;
 
 new DeleteAction('Delete', static function (array $rows): ActionResponse {
-    $students = Student::query()->findMany(array_column($rows, 'id'));
+    $customers = Customer::query()->findMany(array_column($rows, 'id'));
 
-    foreach ($students as $student) {
-        Gate::authorize('delete', $student);
+    foreach ($customers as $customer) {
+        Gate::authorize('delete', $customer);
     }
-    $students->each->delete();
+    $customers->each->delete();
 
     return ActionResponse::removeRowsForRows($rows);
 }, bulk: true),
