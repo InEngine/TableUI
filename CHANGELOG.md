@@ -6,6 +6,7 @@ All notable changes to `TableUI` will be documented in this file.
 
 ### What's Changed
 
+* Laravel Boost guideline and skill about this module
 * Viewers choose how many rows they want on a page (`tableui.page_sizes`). The choice counts for every table and is kept in the session, or in the account when the app binds `RemembersPageSize`
 * Tables fit their place and no longer scroll sideways: text wraps, and where there is too little room for the columns each row becomes a card with the column names
 * First and last page buttons when there are many pages. The default is 25 rows on a page (was 10)
