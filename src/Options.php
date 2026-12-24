@@ -164,6 +164,19 @@ final class Options
     }
 
     /**
+     * Rows per page a viewer can choose from, from {@code config('tableui.page_sizes')}. Empty turns the choice off.
+     *
+     * @return list<int>
+     */
+    public static function pageSizes(): array
+    {
+        $sizes = array_values(array_unique(array_filter(array_map(intval(...), (array) config('tableui.page_sizes', [])), static fn (int $rows): bool => $rows > 0)));
+        sort($sizes);
+
+        return $sizes;
+    }
+
+    /**
      * Package/app default from {@code config('tableui.pagination')}.
      */
     private static function perPageFromConfig(): int

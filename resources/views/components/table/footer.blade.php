@@ -11,6 +11,16 @@
                 {{ __('tableui::search.filtered_from', ['count' => count($rows)]) }}
             @endif
         </p>
+        @if ($this->pageSizeChoices !== [])
+            <label class="table-ui__page-size">
+                {{ __('tableui::pagination.rows_per_page') }}
+                <select class="table-ui__page-size-select" wire:change="setPageSize($event.target.value)">
+                    @foreach ($this->pageSizeChoices as $choice)
+                        <option value="{{ $choice }}" @selected($choice === $paginationPerPage)>{{ $choice }}</option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
         @include('tableui::components.table.pagination')
     </div>
 @endif

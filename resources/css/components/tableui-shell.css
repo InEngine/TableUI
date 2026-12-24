@@ -180,7 +180,28 @@
     }
 
     .table-ui__pagination-inner {
-        @apply inline-flex items-center gap-1;
+        @apply inline-flex flex-wrap items-center gap-1;
+    }
+
+    .table-ui__pagination-position {
+        @apply sr-only;
+    }
+
+    .table-ui__page-size {
+        @apply inline-flex items-center gap-2 text-sm sm:ml-auto;
+        color: var(--tui-muted);
+    }
+
+    .table-ui__page-size-select {
+        @apply h-9 cursor-pointer rounded-md py-0 pl-2 pr-8 text-sm tabular-nums outline-none;
+        background-color: var(--tui-control);
+        color: var(--tui-text);
+        border: 1px solid var(--tui-control-border);
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__page-size-select:focus-visible {
+        box-shadow: 0 0 0 3px var(--tui-focus);
     }
 
     .table-ui__pagination-nav,

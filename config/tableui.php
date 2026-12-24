@@ -189,7 +189,14 @@ return [
     | integer (including numeric strings) to override for that table only.
     |
     */
-    'pagination' => 10,
+    'pagination' => 25,
+
+    /*
+    | Rows per page the viewer can choose from below the table. The choice is remembered and used for every table:
+    | for the session, or wherever your own {@see \InEngine\TableUI\Contracts\RemembersPageSize} binding keeps it.
+    | An empty list hides the choice.
+    */
+    'page_sizes' => [10, 25, 50, 100],
 
     /*
     |--------------------------------------------------------------------------

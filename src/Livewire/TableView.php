@@ -10,6 +10,7 @@ use InEngine\TableUI\ColumnTypes\ColumnFactory;
 use InEngine\TableUI\ColumnTypes\Complex\DualColumn;
 use InEngine\TableUI\ColumnTypes\Complex\MoneyColumn;
 use InEngine\TableUI\Concerns\ToTable;
+use InEngine\TableUI\Contracts\RemembersPageSize;
 use InEngine\TableUI\FilterTypes\FilterDefinition;
 use InEngine\TableUI\FilterTypes\FilterType;
 use InEngine\TableUI\Livewire\Concerns\ManagesBulkSelection;
@@ -375,6 +376,7 @@ class TableView extends Component
     }
 
     /**
+     * What the viewer chose counts first, unless the table shows all rows ({@code 0}).
      * When Livewire passes a numeric {@code perPage}, it overrides {@see Table::options()} for this component only.
      * Otherwise use {@see Options::getPerPage()} (from {@code config('tableui.pagination')} or {@see Options} constructor).
      *
@@ -382,11 +384,15 @@ class TableView extends Component
      */
     private static function resolvePaginationPerPage(mixed $mountPerPage, Options $options): int
     {
-        if ($mountPerPage !== null && $mountPerPage !== '' && is_numeric($mountPerPage)) {
-            return Options::resolvePerPage($mountPerPage);
+        $rows = $mountPerPage !== null && $mountPerPage !== '' && is_numeric($mountPerPage)
+            ? Options::resolvePerPage($mountPerPage)
+            : $options->getPerPage();
+        if ($rows === 0) {
+            return 0;
         }
+        $chosen = app(RemembersPageSize::class)->get();
 
-        return $options->getPerPage();
+        return in_array($chosen, Options::pageSizes(), true) ? $chosen : $rows;
     }
 
     private function hydrateFiltersFromTable(Table $table): void
@@ -1062,6 +1068,37 @@ class TableView extends Component
         $this->paginationPage = $page;
 
         $this->clampPaginationPage();
+    }
+
+    /** The viewer wants another number of rows, in this and all other tables. The first row on screen stays on screen. */
+    public function setPageSize(int|string $rows): void
+    {
+        $rows = (int) $rows;
+        if ($this->paginationPerPage <= 0 || ! in_array($rows, Options::pageSizes(), true)) {
+            return;
+        }
+        $first = ($this->paginationPage - 1) * $this->paginationPerPage;
+        $this->paginationPerPage = $this->paginationPerPageMount = $rows;
+        $this->paginationPage = intdiv($first, $rows) + 1;
+        $this->clampPaginationPage();
+        app(RemembersPageSize::class)->put($rows);
+    }
+
+    /**
+     * Choices for the footer, with the current number. Empty when even the smallest page would hold every row.
+     *
+     * @return list<int>
+     */
+    public function getPageSizeChoicesProperty(): array
+    {
+        $sizes = Options::pageSizes();
+        if ($this->paginationPerPage <= 0 || $sizes === [] || count($this->rows) <= min($sizes)) {
+            return [];
+        }
+        $sizes = array_values(array_unique([...$sizes, $this->paginationPerPage]));
+        sort($sizes);
+
+        return $sizes;
     }
 
     public function previousPaginationPage(): void

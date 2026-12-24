@@ -16,4 +16,8 @@ return [
     'previous_page' => 'Previous page',
     'next_page' => 'Next page',
     'go_to_page' => 'Go to page :page',
+    'first_page' => 'First page',
+    'last_page' => 'Last page',
+    'page_of' => 'Page :page of :pages',
+    'rows_per_page' => 'Rows per page',
 ];
