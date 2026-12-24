@@ -34,6 +34,17 @@ class Column implements BuildsColumnFromAttributeKey, DefinesColumnRenderers, Pr
     }
 
     /**
+     * What this column was built with besides its key, as named arguments of the constructor and in simple values.
+     * The table keeps only this between requests, so a column class with options of its own has to return them here.
+     *
+     * @return array<string, mixed>
+     */
+    public function options(): array
+    {
+        return [];
+    }
+
+    /**
      * @return list<string>
      */
     public function requiredRowKeys(): array

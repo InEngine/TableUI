@@ -32,6 +32,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Delete method
+    |--------------------------------------------------------------------------
+    |
+    | HTTP method for the address of a delete action. Use "GET" only for an app
+    | that still deletes on a GET route: any link can set off such a route.
+    |
+    */
+
+    'delete_method' => 'DELETE',
+
+    /*
+    |--------------------------------------------------------------------------
     | Row emphasis (optional)
     |--------------------------------------------------------------------------
     |

@@ -43,8 +43,7 @@ use Illuminate\Support\Facades\Gate;
 use InEngine\TableUI\ActionTypes\ActionResponse;
 use InEngine\TableUI\ActionTypes\DeleteAction;
 
-new DeleteAction('Delete', static function (array $data): ActionResponse {
-    $rows = array_is_list($data) ? $data : [$data];   // toolbar: many rows, row button: one
+new DeleteAction('Delete', static function (array $rows): ActionResponse {
     $students = Student::query()->findMany(array_column($rows, 'id'));
 
     foreach ($students as $student) {
@@ -60,7 +59,7 @@ new DeleteAction('Delete', static function (array $data): ActionResponse {
 - `DeleteAction` is a bulk action by default; the other classes are not.
 - There is no question before deleting. Use an own page or component when one is needed.
 
-For a second action of the same kind write a class with its own name:
+For an action of another kind write a class with its own name:
 
 ```php
 use InEngine\TableUI\ActionTypes\Action;

@@ -11,7 +11,7 @@
             >
                 <option value="">{{ __('Actions') }}</option>
                 @foreach ($this->bulkActionSnapshots as $snap)
-                    <option value="{{ $snap['name'] }}">{{ $snap['label'] }}</option>
+                    <option value="{{ $snap['key'] }}">{{ $snap['label'] }}</option>
                 @endforeach
             </select>
             @if (count($this->selectedRowKeys) > 1)
@@ -25,11 +25,11 @@
         </div>
     @endif
     @if ($bulkActionSelection !== '')
-        @php($activeBulk = collect($this->bulkActionSnapshots)->firstWhere('name', $bulkActionSelection))
+        @php($activeBulk = collect($this->bulkActionSnapshots)->firstWhere('key', $bulkActionSelection) ?? collect($this->bulkActionSnapshots)->firstWhere('name', $bulkActionSelection))
         <button
             type="button"
             wire:click="executeBulkAction"
-            class="{{ $this->actionButtonClasses($bulkActionSelection) }}"
+            class="{{ $this->actionButtonClasses($activeBulk['name'] ?? $bulkActionSelection) }}"
             @disabled($this->isBulkActionButtonDisabled)
         >
             {{ $activeBulk['label'] ?? $bulkActionSelection }}

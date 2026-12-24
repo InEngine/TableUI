@@ -2,7 +2,6 @@
 
 namespace InEngine\TableUI;
 
-use InEngine\TableUI\Commands\TableCommand;
 use InEngine\TableUI\Contracts\RemembersPageSize;
 use InEngine\TableUI\Livewire\Column as ColumnLivewireComponent;
 use InEngine\TableUI\Livewire\TableView as TableLivewireComponent;
@@ -47,7 +46,6 @@ class TableServiceProvider extends PackageServiceProvider
         $package
             ->name('tableui')
             ->hasConfigFile()
-            ->hasViews()
-            ->hasCommand(TableCommand::class);
+            ->hasViews();
     }
 }

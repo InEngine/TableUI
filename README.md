@@ -40,7 +40,7 @@ $table = Table::fromCollection(User::query()->latest()->limit(50)->get());
 ```
 
 ```blade
-<livewire:tableui.table-view :table="$table" />
+<livewire:tableui.table :table="$table" />
 ```
 
 When you omit the optional arguments, TableUI will:
@@ -147,6 +147,15 @@ $table = Table::fromCollection(
     ]),
 );
 ```
+
+The closure of an action with `bulk: true` always gets a list of rows, also from the button in a row. Two actions of the
+same class may stand next to each other, as above.
+
+**Check in the closure who is asking.** The rows were read when the table was built, and rights can change since. Load
+the record again by its id and authorize the change.
+
+**Delete with an address:** a `DeleteAction` with a text target sends a `DELETE` request to it, so register the route with
+`Route::delete()`. An app that still deletes on a GET route can set `tableui.delete_method` to `GET`.
 
 **Bulk toolbar:** when your table has bulk-capable actions, you can select rows, run an action from the toolbar, use
 **Select all** / **Deselect All** for the current page, and clear the whole selection with the dedicated **Deselect

@@ -17,9 +17,11 @@ trait SyncsRowsAfterActions
     /**
      * Remove rows from the in-memory dataset and drop their selection keys.
      *
+     * Not public: the browser can call every public method of a component.
+     *
      * @param  list<string>  $rowKeys
      */
-    public function removeRowsByKeys(array $rowKeys): void
+    protected function removeRowsByKeys(array $rowKeys): void
     {
         if ($rowKeys === []) {
             return;
@@ -38,11 +40,11 @@ trait SyncsRowsAfterActions
     }
 
     /**
-     * Merge attribute patches into rows matched by row key.
+     * Merge attribute patches into rows matched by row key. Not public, see {@see removeRowsByKeys()}.
      *
      * @param  array<string, array<string, mixed>>  $patchesByRowKey
      */
-    public function patchRowsByKeys(array $patchesByRowKey): void
+    protected function patchRowsByKeys(array $patchesByRowKey): void
     {
         if ($patchesByRowKey === []) {
             return;
@@ -110,6 +112,14 @@ trait SyncsRowsAfterActions
             || $actionName === 'update';
     }
 
+    /**
+     * Method for the address of a delete action. A GET route that deletes can be set off by any link.
+     */
+    protected static function deleteMethod(): string
+    {
+        return strtoupper((string) config('tableui.delete_method', 'DELETE'));
+    }
+
     protected function actionRemovesRows(string $actionName): bool
     {
         return $actionName === 'delete' || str_ends_with($actionName, '_delete');
@@ -159,16 +169,16 @@ trait SyncsRowsAfterActions
     }
 
     /**
-     * Run a GET route in-process so host controllers can mutate data without a browser navigation.
+     * Run a route of the app in-process so host controllers can mutate data without a browser navigation.
      *
      * @throws RuntimeException When the sub-request returns an HTTP error status.
      */
-    protected function invokeApplicationGetRoute(string $uri): void
+    protected function invokeApplicationRoute(string $uri, string $method): void
     {
         /** @var Kernel $kernel */
         $kernel = app(Kernel::class);
 
-        $request = Request::create($uri, 'GET');
+        $request = Request::create($uri, $method);
         $request->headers->set('Accept', 'text/html');
 
         if (app()->bound('session.store')) {
@@ -177,6 +187,8 @@ trait SyncsRowsAfterActions
 
             if ($sessionStore->isStarted()) {
                 $request->setLaravelSession($sessionStore);
+                // This request has passed the check already; the one inside it carries the same token.
+                $request->headers->set('X-CSRF-TOKEN', (string) $sessionStore->token());
             }
         }
 
