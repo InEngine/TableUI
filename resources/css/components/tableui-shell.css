@@ -46,7 +46,8 @@
     }
 
     .table-ui__sheet {
-        @apply flex min-h-0 flex-1 flex-col gap-3;
+        @apply flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3;
+        container: table-ui / inline-size;
     }
 
     /* Only the table scrolls; toolbar and footer stay. */

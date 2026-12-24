@@ -99,3 +99,8 @@
 @source inline("table-ui__pagination-position");
 @source inline("table-ui__page-size");
 @source inline("table-ui__page-size-select");
+@source inline("table-ui__sheet--fit-s");
+@source inline("table-ui__sheet--fit-m");
+@source inline("table-ui__sheet--fit-l");
+@source inline("table-ui__sheet--fit-xl");
+@source inline("table-ui__td--short");

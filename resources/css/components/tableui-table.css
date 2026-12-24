@@ -1,5 +1,32 @@
 /* Data table: header, rows, cells, buttons, links. */
 
+/*
+ * The table fits its place without scrolling sideways: text wraps, and where the columns would still be too narrow,
+ * each row becomes a card. How soon depends on the number of columns (the fit class on the sheet).
+ */
+@custom-variant tui-cards {
+    @container table-ui (width < 34rem) {
+        .table-ui__sheet--fit-s & {
+            @slot;
+        }
+    }
+    @container table-ui (width < 46rem) {
+        .table-ui__sheet--fit-m & {
+            @slot;
+        }
+    }
+    @container table-ui (width < 60rem) {
+        .table-ui__sheet--fit-l & {
+            @slot;
+        }
+    }
+    @container table-ui (width < 72rem) {
+        .table-ui__sheet--fit-xl & {
+            @slot;
+        }
+    }
+}
+
 @layer components {
     .table-ui__empty {
         @apply px-4 py-10 text-center text-sm;
@@ -9,31 +36,133 @@
         border-radius: var(--tui-radius);
     }
 
-    /* w-max lets wide tables scroll sideways; min-w-full fills the space when they are narrow. */
     .table-ui__table {
-        @apply w-max min-w-full border-separate border-spacing-0 text-left;
+        @apply w-full border-separate border-spacing-0 text-left;
         font-size: var(--tui-font-size);
+
+        @variant tui-cards {
+            display: block;
+        }
     }
 
     .table-ui__th {
-        @apply sticky top-0 z-[1] whitespace-nowrap font-semibold;
+        @apply sticky top-0 z-[1] align-bottom font-semibold;
         padding: 0.5rem var(--tui-cell-x);
         color: var(--tui-heading);
         background-color: var(--tui-header);
         border-bottom: 1px solid var(--tui-border);
+
+        @variant tui-cards {
+            position: static;
+            padding: 0;
+            border: 0;
+        }
+    }
+
+    /* As cards, the header is a line of sort buttons. */
+    .table-ui__thead {
+        @variant tui-cards {
+            display: block;
+            background-color: var(--tui-header);
+            border-bottom: 1px solid var(--tui-border);
+        }
+    }
+
+    .table-ui__thead > tr {
+        @variant tui-cards {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem 1rem;
+            padding: 0.5rem var(--tui-cell-x);
+        }
+    }
+
+    .table-ui__tbody,
+    .table-ui__filter-row-tbody {
+        @variant tui-cards {
+            display: block;
+        }
     }
 
     .table-ui__td {
-        @apply whitespace-nowrap align-middle;
+        @apply align-middle;
         padding: var(--tui-cell-y) var(--tui-cell-x);
+
+        @variant tui-cards {
+            --tui-label: block;
+            display: grid;
+            grid-template-columns: minmax(5.5rem, 32%) minmax(0, 1fr);
+            gap: 0.75rem;
+            padding: 0.25rem 0;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    /* The name of the column, which the header shows when there is room. */
+    .table-ui__td[data-label]::before {
+        display: var(--tui-label, none);
+        content: attr(data-label);
+        color: var(--tui-muted);
+        font-weight: 400;
+    }
+
+    /* Addresses have no spaces to wrap at. They break only when a line cannot hold them. */
+    .table-ui__link--email {
+        display: inline-block;
+        min-width: 14rem;
+        overflow-wrap: anywhere;
+
+        @variant tui-cards {
+            min-width: 0;
+        }
+    }
+
+    .table-ui__link--phone,
+    .table-ui__td--short {
+        white-space: nowrap;
     }
 
     .table-ui__tr:not(:last-child) > .table-ui__td {
         border-bottom: 1px solid var(--tui-border);
+
+        @variant tui-cards {
+            border-bottom: 0;
+        }
     }
 
     .table-ui__tr {
         @apply transition-colors;
+
+        @variant tui-cards {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+            column-gap: 1.5rem;
+            padding: 0.5rem calc(var(--tui-cell-x) + 1.5rem) 0.5rem var(--tui-cell-x);
+        }
+    }
+
+    .table-ui__tr:not(:last-child) {
+        @variant tui-cards {
+            border-bottom: 1px solid var(--tui-border);
+        }
+    }
+
+    .table-ui__filter-row {
+        @variant tui-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+            gap: 0.5rem;
+            padding: 0.5rem var(--tui-cell-x);
+        }
+    }
+
+    .table-ui__filter-row > .table-ui__td {
+        @variant tui-cards {
+            display: block;
+        }
     }
 
     .table-ui__tr--striped:nth-child(even) {
@@ -65,11 +194,33 @@
         padding-right: 0;
     }
 
+    .table-ui__th--select {
+        @variant tui-cards {
+            width: auto;
+        }
+    }
+
+    .table-ui__td--select {
+        @variant tui-cards {
+            position: absolute;
+            top: 0.5rem;
+            right: var(--tui-cell-x);
+            display: block;
+            width: auto;
+        }
+    }
+
     .table-ui__th--action,
     .table-ui__td--action {
-        @apply w-0 text-right;
+        @apply w-0 whitespace-nowrap text-right;
         padding-top: 0.25rem;
         padding-bottom: 0.25rem;
+
+        @variant tui-cards {
+            display: inline-block;
+            width: auto;
+            padding: 0.25rem 0.5rem 0.25rem 0;
+        }
     }
 
     .table-ui__td--action + .table-ui__td--action {
@@ -88,7 +239,11 @@
 
     .table-ui__th--numeric,
     .table-ui__td--numeric {
-        @apply text-right tabular-nums;
+        @apply whitespace-nowrap text-right tabular-nums;
+
+        @variant tui-cards {
+            text-align: left;
+        }
     }
 
     .table-ui__row-action-link {

@@ -52,3 +52,7 @@ it('jumps to the last page of many', function (): void {
     pagedTable(300, new Options(perPage: 10))->assertSeeHtml('table-ui__pagination-nav--last')->call('gotoPaginationPage', 30)->assertSee('User-300');
     pagedTable(30, new Options(perPage: 10))->assertDontSeeHtml('table-ui__pagination-nav--last');
 });
+
+it('names every cell for the card view', function (): void {
+    pagedTable(3)->assertSeeHtml('data-label="Name"')->assertSeeHtml('table-ui__sheet--fit-s');
+});

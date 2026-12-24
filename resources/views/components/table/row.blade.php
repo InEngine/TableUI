@@ -2,6 +2,7 @@
 @php($rowKey = $this->rowKeyForRow($row))
 @php($rowEmphasis = $this->rowEmphasisForRow($row))
 <tr
+    role="row"
     @class([
         'table-ui__tr',
         'table-ui__tr--row-link cursor-pointer' => $this->hasRowLinkAction,
@@ -32,8 +33,8 @@
         </td>
     @endif
     @foreach ($columnKeys as $cellIndex => $columnKey)
-        <td @class(['table-ui__td', 'table-ui__td--numeric' => $this->columnIsNumeric($cellIndex)]) wire:key="table-ui-r-{{ $rowKey }}-c-{{ $cellIndex }}-v{{ $this->tableDataRevision }}">
-            {!! $this->renderCellForRow($row, $cellIndex) !!}
+        <td role="cell" data-label="{{ $headers[$cellIndex] ?? '' }}" @class(['table-ui__td', 'table-ui__td--numeric' => $this->columnIsNumeric($cellIndex), 'table-ui__td--short' => $this->columnIsShort($cellIndex)]) wire:key="table-ui-r-{{ $rowKey }}-c-{{ $cellIndex }}-v{{ $this->tableDataRevision }}">
+            <span class="table-ui__value">{!! $this->renderCellForRow($row, $cellIndex) !!}</span>
         </td>
     @endforeach
     @foreach ($this->visibleRowActionSnapshots as $actionIndex => $snap)

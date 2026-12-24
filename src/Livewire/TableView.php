@@ -9,6 +9,8 @@ use InEngine\TableUI\ColumnTypes\Column;
 use InEngine\TableUI\ColumnTypes\ColumnFactory;
 use InEngine\TableUI\ColumnTypes\Complex\DualColumn;
 use InEngine\TableUI\ColumnTypes\Complex\MoneyColumn;
+use InEngine\TableUI\ColumnTypes\Primitives\NumberColumn;
+use InEngine\TableUI\ColumnTypes\Primitives\TimestampColumn;
 use InEngine\TableUI\Concerns\ToTable;
 use InEngine\TableUI\Contracts\RemembersPageSize;
 use InEngine\TableUI\FilterTypes\FilterDefinition;
@@ -1154,6 +1156,14 @@ class TableView extends Component
     public function columnIsNumeric(int $columnIndex): bool
     {
         return is_a($this->columnTypeClasses[$columnIndex] ?? Column::class, MoneyColumn::class, true);
+    }
+
+    /** Dates and numbers stay on one line. */
+    public function columnIsShort(int $columnIndex): bool
+    {
+        $type = $this->columnTypeClasses[$columnIndex] ?? Column::class;
+
+        return is_a($type, TimestampColumn::class, true) || is_a($type, NumberColumn::class, true);
     }
 
     /**
