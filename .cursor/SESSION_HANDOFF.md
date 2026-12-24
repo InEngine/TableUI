@@ -17,8 +17,8 @@ Use this file so new chats pick up **recent package work**, **branch focus**, an
 
 - **Branch:** `feat/search-and-theme` (from `dev`, not pushed). `public/css/tableui.css` is rebuilt.
 - **Done:** search box, theme keys and CSS variables, new look, narrower filter columns. See `CHANGELOG.md` and the README.
-- **QA:** 268 tests, PHPStan and Pint pass. Checked in Provost, desktop and phone width.
-- **Next:** PR to `dev`, then a release. Provost needs it.
+- **QA:** 268 tests, PHPStan and Pint pass. Checked in a host app, desktop and phone width.
+- **Next:** PR to `dev`, then a release.
 
 ### 2026-08-05 — PR #45 merged; v1.0.4 released
 
