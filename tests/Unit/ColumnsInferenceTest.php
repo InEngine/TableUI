@@ -89,8 +89,8 @@ it('infers boolean when schema column type is boolean', function (): void {
 
 it('infers boolean for former_* keys when the sample is a tinyint-style 0/1 flag', function (): void {
     $columns = Columns::fromAttributeKeys(
-        ['former_student' => 'tinyint'],
-        ['former_student' => 1]
+        ['former_member' => 'tinyint'],
+        ['former_member' => 1]
     );
 
     expect($columns->items()[0])->toBeInstanceOf(BooleanColumn::class);

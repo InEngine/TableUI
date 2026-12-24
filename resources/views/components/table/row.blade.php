@@ -2,12 +2,13 @@
 @php($rowKey = $this->rowKeyForRow($row))
 @php($rowEmphasis = $this->rowEmphasisForRow($row))
 <tr
+    role="row"
     @class([
         'table-ui__tr',
         'table-ui__tr--row-link cursor-pointer' => $this->hasRowLinkAction,
         'table-ui__tr--emphasis-bold' => $rowEmphasis === 'bold',
         'table-ui__tr--emphasis-highlight' => $rowEmphasis === 'highlight',
-        'odd:bg-gray-50/90 dark:odd:bg-gray-900/45 odd:hover:bg-gray-100 dark:odd:hover:bg-gray-800/70' => $stripping,
+        'table-ui__tr--striped' => $stripping,
     ])
     wire:key="table-ui-r-{{ $rowKey }}-v{{ $this->tableDataRevision }}"
     @if ($this->hasRowLinkAction)
@@ -32,8 +33,8 @@
         </td>
     @endif
     @foreach ($columnKeys as $cellIndex => $columnKey)
-        <td class="table-ui__td" wire:key="table-ui-r-{{ $rowKey }}-c-{{ $cellIndex }}-v{{ $this->tableDataRevision }}">
-            {!! $this->renderCellForRow($row, $cellIndex) !!}
+        <td role="cell" data-label="{{ $headers[$cellIndex] ?? '' }}" @class(['table-ui__td', 'table-ui__td--numeric' => $this->columnIsNumeric($cellIndex), 'table-ui__td--short' => $this->columnIsShort($cellIndex)]) wire:key="table-ui-r-{{ $rowKey }}-c-{{ $cellIndex }}-v{{ $this->tableDataRevision }}">
+            <span class="table-ui__value">{!! $this->renderCellForRow($row, $cellIndex) !!}</span>
         </td>
     @endforeach
     @foreach ($this->visibleRowActionSnapshots as $actionIndex => $snap)
@@ -49,7 +50,7 @@
                     <button
                         type="button"
                         class="{{ $this->actionButtonClasses($snap['name']) }}"
-                        wire:click="runRowAction({{ json_encode($snap['name']) }}, {{ json_encode($rowKey) }})"
+                        wire:click="runRowAction({{ json_encode($snap['key']) }}, {{ json_encode($rowKey) }})"
                     >
                         {{ $snap['label'] }}
                     </button>
@@ -61,7 +62,7 @@
                     <button
                         type="button"
                         class="{{ $this->actionButtonClasses($snap['name']) }}"
-                        wire:click="runRowAction({{ json_encode($snap['name']) }}, {{ json_encode($rowKey) }})"
+                        wire:click="runRowAction({{ json_encode($snap['key']) }}, {{ json_encode($rowKey) }})"
                     >
                         {{ $snap['label'] }}
                     </button>
@@ -69,7 +70,7 @@
                     <a
                         href="#"
                         class="table-ui__row-action-link"
-                        wire:click.prevent="runRowAction({{ json_encode($snap['name']) }}, {{ json_encode($rowKey) }})"
+                        wire:click.prevent="runRowAction({{ json_encode($snap['key']) }}, {{ json_encode($rowKey) }})"
                     >
                         {{ $snap['label'] }}
                     </a>

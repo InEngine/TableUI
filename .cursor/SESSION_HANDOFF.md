@@ -13,6 +13,13 @@ Use this file so new chats pick up **recent package work**, **branch focus**, an
 
 <!-- SESSION_LOG_START -->
 
+### 2026-12-24 — Search and themes
+
+- **Branch:** `feat/search-and-theme` (from `dev`, not pushed). `public/css/tableui.css` is rebuilt.
+- **Done:** search box, theme keys and CSS variables, new look, narrower filter columns. See `CHANGELOG.md` and the README.
+- **QA:** 268 tests, PHPStan and Pint pass. Checked in a host app, desktop and phone width.
+- **Next:** PR to `dev`, then a release.
+
 ### 2026-08-05 — PR #45 merged; v1.0.4 released
 
 - **Merged:** **[PR #45](https://github.com/InEngine/TableUI/pull/45)** (`dev` → `main`) — merge commit **`4df0067`**. Conflict fix on **`dev`:** **`81dc62a`** (kept **dev** `CHANGELOG` + `composer.lock`; took **main** workflow bumps).

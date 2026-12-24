@@ -1,214 +1,306 @@
-/* Data table, header, body rows, sort controls, action buttons, links. */
+/* Data table: header, rows, cells, buttons, links. */
+
+/*
+ * The table fits its place without scrolling sideways: text wraps, and where the columns would still be too narrow,
+ * each row becomes a card. How soon depends on the number of columns (the fit class on the sheet).
+ */
+@custom-variant tui-cards {
+    @container table-ui (width < 34rem) {
+        .table-ui__sheet--fit-s & {
+            @slot;
+        }
+    }
+    @container table-ui (width < 46rem) {
+        .table-ui__sheet--fit-m & {
+            @slot;
+        }
+    }
+    @container table-ui (width < 60rem) {
+        .table-ui__sheet--fit-l & {
+            @slot;
+        }
+    }
+    @container table-ui (width < 72rem) {
+        .table-ui__sheet--fit-xl & {
+            @slot;
+        }
+    }
+}
 
 @layer components {
     .table-ui__empty {
-        @apply rounded-md border border-dashed px-4 py-8 text-center text-sm;
-        border-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.400)) 35%, transparent);
-        @apply bg-gray-50 text-gray-500 dark:border-gray-600 dark:bg-gray-900/40 dark:text-gray-400;
+        @apply px-4 py-10 text-center text-sm;
+        color: var(--tui-muted);
+        background-color: var(--tui-surface);
+        border: 1px dashed var(--tui-border);
+        border-radius: var(--tui-radius);
     }
 
-    /*
-     * w-max: intrinsic width from columns so wide tables overflow the scroll wrapper (horizontal scroll).
-     * min-w-full: when the viewport is wider than content, still span the scroll area.
-     * Do not use width:100% alone on the table — it prevents horizontal overflow in narrow containers.
-     */
     .table-ui__table {
-        @apply w-max min-w-full border-collapse text-left text-sm;
-    }
+        @apply w-full border-separate border-spacing-0 text-left;
+        font-size: var(--tui-font-size);
 
-    .table-ui__thead {
-        border-bottom-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.300)) 55%, transparent);
-        @apply border-b bg-gray-50 dark:border-gray-700 dark:bg-gray-900/50;
+        @variant tui-cards {
+            display: block;
+        }
     }
 
     .table-ui__th {
-        @apply px-3 py-2 font-semibold dark:text-gray-200;
-        color: var(--table-ui-primary, theme(colors.gray.700));
+        @apply sticky top-0 z-[1] align-bottom font-semibold;
+        padding: 0.5rem var(--tui-cell-x);
+        color: var(--tui-heading);
+        background-color: var(--tui-header);
+        border-bottom: 1px solid var(--tui-border);
+
+        @variant tui-cards {
+            position: static;
+            padding: 0;
+            border: 0;
+        }
     }
 
-    .table-ui__th--select {
-        @apply w-10 px-2 text-center align-middle;
+    /* As cards, the header is a line of sort buttons. */
+    .table-ui__thead {
+        @variant tui-cards {
+            display: block;
+            background-color: var(--tui-header);
+            border-bottom: 1px solid var(--tui-border);
+        }
     }
 
-    .table-ui__th--action {
-        @apply w-0 min-w-0 px-2 py-2 text-right align-middle;
+    .table-ui__thead > tr {
+        @variant tui-cards {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem 1rem;
+            padding: 0.5rem var(--tui-cell-x);
+        }
     }
 
-    /*
-     * Extra gap between consecutive action columns (~0.625em); width from button (w-0 / min-w-0).
-     */
-    .table-ui__th--action + .table-ui__th--action {
-        padding-left: calc(0.5rem + 0.625em);
-    }
-
-    .table-ui__sort-button {
-        @apply inline-flex w-full items-center gap-1 rounded px-1 py-0.5 text-left font-semibold underline-offset-2 transition-[color,text-decoration-color] outline-none;
-        color: var(--table-ui-primary, theme(colors.gray.800));
-    }
-
-    .table-ui__sort-button:hover,
-    .table-ui__sort-button:focus-visible {
-        color: var(--table-ui-primary, theme(colors.gray.800));
-        text-decoration: underline;
-        text-decoration-color: var(--table-ui-primary, theme(colors.gray.600));
-    }
-
-    .table-ui__tbody {
-        @apply bg-white dark:bg-gray-950;
-    }
-
-    .table-ui__tbody .table-ui__tr {
-        @apply border-b border-gray-200 last:border-b-0 dark:border-gray-700;
-    }
-
-    .table-ui__tr {
-        @apply transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60;
-    }
-
-    .table-ui__tr--emphasis-bold .table-ui__td {
-        @apply font-semibold text-gray-900 dark:text-gray-100;
-    }
-
-    .table-ui__tr--emphasis-highlight {
-        background-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.600)) 12%, transparent);
-    }
-
-    .table-ui__tr--emphasis-highlight:hover {
-        background-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.600)) 18%, transparent);
-    }
-
-    .dark .table-ui__tr--emphasis-highlight {
-        background-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.600)) 22%, transparent);
-    }
-
-    .dark .table-ui__tr--emphasis-highlight:hover {
-        background-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.600)) 30%, transparent);
+    .table-ui__tbody,
+    .table-ui__filter-row-tbody {
+        @variant tui-cards {
+            display: block;
+        }
     }
 
     .table-ui__td {
-        @apply whitespace-nowrap px-3 py-2 align-middle text-gray-800 dark:text-gray-200;
+        @apply align-middle;
+        padding: var(--tui-cell-y) var(--tui-cell-x);
+
+        @variant tui-cards {
+            --tui-label: block;
+            display: grid;
+            grid-template-columns: minmax(5.5rem, 32%) minmax(0, 1fr);
+            gap: 0.75rem;
+            padding: 0.25rem 0;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    /* The name of the column, which the header shows when there is room. */
+    .table-ui__td[data-label]::before {
+        display: var(--tui-label, none);
+        content: attr(data-label);
+        color: var(--tui-muted);
+        font-weight: 400;
+    }
+
+    /* Addresses have no spaces to wrap at. They break only when a line cannot hold them. */
+    .table-ui__link--email {
+        display: inline-block;
+        min-width: 14rem;
+        overflow-wrap: anywhere;
+
+        @variant tui-cards {
+            min-width: 0;
+        }
+    }
+
+    .table-ui__link--phone,
+    .table-ui__td--short {
+        white-space: nowrap;
+    }
+
+    .table-ui__tr:not(:last-child) > .table-ui__td {
+        border-bottom: 1px solid var(--tui-border);
+
+        @variant tui-cards {
+            border-bottom: 0;
+        }
+    }
+
+    .table-ui__tr {
+        @apply transition-colors;
+
+        @variant tui-cards {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+            column-gap: 1.5rem;
+            padding: 0.5rem calc(var(--tui-cell-x) + 1.5rem) 0.5rem var(--tui-cell-x);
+        }
+    }
+
+    .table-ui__tr:not(:last-child) {
+        @variant tui-cards {
+            border-bottom: 1px solid var(--tui-border);
+        }
+    }
+
+    .table-ui__filter-row {
+        @variant tui-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+            gap: 0.5rem;
+            padding: 0.5rem var(--tui-cell-x);
+        }
+    }
+
+    .table-ui__filter-row > .table-ui__td {
+        @variant tui-cards {
+            display: block;
+        }
+    }
+
+    .table-ui__tr--striped:nth-child(even) {
+        background-color: var(--tui-stripe);
+    }
+
+    .table-ui__tr--emphasis-bold .table-ui__td {
+        @apply font-semibold;
+    }
+
+    .table-ui__tr--emphasis-highlight,
+    .table-ui__tr--emphasis-highlight:nth-child(even) {
+        background-color: color-mix(in oklab, var(--tui-primary) 14%, var(--tui-surface));
+    }
+
+    .table-ui__tr:hover,
+    .table-ui__tr--striped:nth-child(even):hover {
+        background-color: var(--tui-hover);
+    }
+
+    .table-ui__tr--emphasis-highlight:hover,
+    .table-ui__tr--emphasis-highlight:nth-child(even):hover {
+        background-color: color-mix(in oklab, var(--tui-primary) 22%, var(--tui-surface));
+    }
+
+    .table-ui__th--select,
+    .table-ui__td--select {
+        @apply w-10 text-center align-middle;
+        padding-right: 0;
+    }
+
+    .table-ui__th--select {
+        @variant tui-cards {
+            width: auto;
+        }
     }
 
     .table-ui__td--select {
-        @apply w-10 px-2 text-center align-middle;
+        @variant tui-cards {
+            position: absolute;
+            top: 0.5rem;
+            right: var(--tui-cell-x);
+            display: block;
+            width: auto;
+        }
     }
 
+    .table-ui__th--action,
     .table-ui__td--action {
-        @apply w-0 min-w-0 whitespace-nowrap px-2 py-2 align-middle text-right text-xs;
+        @apply w-0 whitespace-nowrap text-right;
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+
+        @variant tui-cards {
+            display: inline-block;
+            width: auto;
+            padding: 0.25rem 0.5rem 0.25rem 0;
+        }
     }
 
     .table-ui__td--action + .table-ui__td--action {
-        padding-left: calc(0.5rem + 0.625em);
+        padding-left: 0;
+    }
+
+    .table-ui__td--empty {
+        @apply py-10 text-center;
+        color: var(--tui-muted);
+    }
+
+    .table-ui__sort-button {
+        @apply inline-flex cursor-pointer items-center gap-1 rounded text-left font-semibold underline-offset-4 outline-none hover:underline;
+        color: inherit;
+    }
+
+    .table-ui__th--numeric,
+    .table-ui__td--numeric {
+        @apply whitespace-nowrap text-right tabular-nums;
+
+        @variant tui-cards {
+            text-align: left;
+        }
     }
 
     .table-ui__row-action-link {
-        color: var(--table-ui-secondary, theme(colors.blue.600));
         @apply font-medium underline-offset-2 hover:underline;
+        color: var(--tui-secondary);
     }
 
-    /*
-     * Action buttons (row cells + bulk execute): compose .btn with a variant. Publish this file to customize.
-     */
+    /* Action buttons: .btn with a variant. */
     .table-ui .btn {
-        @apply inline-flex cursor-pointer items-center justify-center rounded-md border-2 px-3 py-1.5 text-sm font-medium transition-colors;
-        @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 dark:focus-visible:outline-gray-500;
+        --tui-btn: var(--tui-heading);
+        @apply inline-flex min-h-8 cursor-pointer items-center justify-center px-3 py-1 text-sm font-medium outline-none transition-colors;
+        color: var(--tui-btn);
+        background-color: var(--tui-control);
+        border: 1px solid color-mix(in oklab, var(--tui-btn) 45%, transparent);
+        border-radius: var(--tui-control-radius);
     }
 
-    .table-ui .btn:disabled,
-    .table-ui .btn[disabled] {
-        @apply cursor-not-allowed opacity-70;
-        background-color: theme(colors.gray.400) !important;
-        color: theme(colors.gray.200) !important;
-        border-color: theme(colors.gray.500) !important;
-    }
-
-    .table-ui .btn:disabled:hover,
-    .table-ui .btn[disabled]:hover {
-        background-color: theme(colors.gray.400) !important;
-        color: theme(colors.gray.200) !important;
-        border-color: theme(colors.gray.500) !important;
-    }
-
-    .dark .table-ui .btn:disabled,
-    .dark .table-ui .btn[disabled] {
-        background-color: theme(colors.gray.600) !important;
-        color: theme(colors.gray.400) !important;
-        border-color: theme(colors.gray.600) !important;
-    }
-
-    .dark .table-ui .btn:disabled:hover,
-    .dark .table-ui .btn[disabled]:hover {
-        background-color: theme(colors.gray.600) !important;
-        color: theme(colors.gray.400) !important;
-        border-color: theme(colors.gray.600) !important;
-    }
-
-    .table-ui .btn.btn-delete {
-        @apply bg-white text-red-600;
-        border-color: theme(colors.red.600);
-    }
-
-    .table-ui .btn.btn-delete:hover:not(:disabled):not([disabled]) {
-        @apply bg-red-600 text-white;
-        border-color: theme(colors.red.600);
-    }
-
-    .dark .table-ui .btn.btn-delete {
-        @apply bg-gray-950 text-red-400;
-        border-color: theme(colors.red.500);
-    }
-
-    .dark .table-ui .btn.btn-delete:hover:not(:disabled):not([disabled]) {
-        @apply bg-red-600 text-white;
-        border-color: theme(colors.red.600);
-    }
-
-    .table-ui .btn.btn-view {
-        @apply bg-white;
-        color: var(--table-ui-primary, theme(colors.gray.700));
-        border-color: var(--table-ui-primary, theme(colors.gray.700));
-    }
-
-    .table-ui .btn.btn-view:hover:not(:disabled):not([disabled]) {
-        background-color: var(--table-ui-primary, theme(colors.gray.700));
-        color: #fff;
-        border-color: var(--table-ui-primary, theme(colors.gray.700));
+    .table-ui .btn:hover:not(:disabled) {
+        background-color: var(--tui-primary);
+        border-color: var(--tui-primary);
+        color: var(--tui-on-primary);
     }
 
     .table-ui .btn.btn-edit {
-        background-color: var(--table-ui-primary, theme(colors.gray.600));
-        color: #fff;
-        border-color: #fff;
+        background-color: var(--tui-primary);
+        border-color: var(--tui-primary);
+        color: var(--tui-on-primary);
     }
 
-    .table-ui .btn.btn-edit:hover:not(:disabled):not([disabled]) {
-        @apply bg-white;
-        color: var(--table-ui-primary, theme(colors.gray.600));
-        border-color: var(--table-ui-primary, theme(colors.gray.600));
+    .table-ui .btn.btn-edit:hover:not(:disabled) {
+        background-color: color-mix(in oklab, var(--tui-primary) 85%, black);
     }
 
-    .table-ui .btn.btn-neutral {
-        @apply border-gray-300 bg-white text-gray-800 dark:border-gray-600 dark:bg-gray-950 dark:text-gray-100;
+    .table-ui .btn.btn-delete {
+        --tui-btn: var(--tui-danger);
     }
 
-    .table-ui .btn.btn-neutral:hover:not(:disabled):not([disabled]) {
-        @apply bg-gray-100 dark:bg-gray-900;
+    .table-ui .btn.btn-delete:hover:not(:disabled) {
+        background-color: var(--tui-danger);
+        border-color: var(--tui-danger);
+        color: var(--tui-surface);
+    }
+
+    .table-ui .btn:disabled {
+        @apply cursor-not-allowed opacity-50;
     }
 
     .table-ui__checkbox {
-        @apply h-4 w-4 cursor-pointer rounded border-gray-300 outline-none focus:outline-none dark:border-gray-600 dark:bg-gray-900;
-        @apply focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-gray-400 dark:focus-visible:ring-gray-500;
-        accent-color: var(--table-ui-primary, theme(colors.gray.600));
+        @apply h-4 w-4 cursor-pointer rounded align-middle outline-none;
+        accent-color: var(--tui-primary);
     }
 
     .table-ui__boolean {
         @apply inline-flex items-center justify-center;
     }
 
-    /*
-     * Email and phone cells render <a class="table-ui__link …">. The table root adds exactly one of:
-     * .underlined (config tableui.underline_links true) or .no-underlined (false, default).
-     */
+    /* The table root has exactly one of .underlined and .no-underlined (config tableui.underline_links). */
     .table-ui.no-underlined .table-ui__link {
         @apply no-underline;
     }

@@ -8,10 +8,15 @@ use InEngine\TableUI\ActionTypes\Action;
 use InEngine\TableUI\ColumnTypes\Column;
 use InEngine\TableUI\ColumnTypes\ColumnFactory;
 use InEngine\TableUI\ColumnTypes\Complex\DualColumn;
+use InEngine\TableUI\ColumnTypes\Complex\MoneyColumn;
+use InEngine\TableUI\ColumnTypes\Primitives\NumberColumn;
+use InEngine\TableUI\ColumnTypes\Primitives\TimestampColumn;
 use InEngine\TableUI\Concerns\ToTable;
+use InEngine\TableUI\Contracts\RemembersPageSize;
 use InEngine\TableUI\FilterTypes\FilterDefinition;
 use InEngine\TableUI\FilterTypes\FilterType;
 use InEngine\TableUI\Livewire\Concerns\ManagesBulkSelection;
+use InEngine\TableUI\Livewire\Concerns\SearchesRows;
 use InEngine\TableUI\Livewire\Concerns\SyncsRowsAfterActions;
 use InEngine\TableUI\Options;
 use InEngine\TableUI\Rendering\ColumnRendererRegistry;
@@ -26,6 +31,7 @@ use InEngine\TableUI\Support\TableUiPaginationWindow;
 use InEngine\TableUI\Support\TableUiPhoneFilterInputFormatter;
 use InEngine\TableUI\Table;
 use InEngine\TableUI\TableServiceProvider;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -39,12 +45,15 @@ use Livewire\Component;
  * @property-read array<string, array{min: string, max: string}> $filterTemporalBounds
  * @property-read int $activeFilterCount
  * @property-read array<string, list<string>> $filterAutocompleteOptions
- * @property-read list<array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}> $bulkActionSnapshots
+ * @property-read list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}> $bulkActionSnapshots
  * @property-read bool $hasBulkActionOptions
  * @property-read bool $showRowSelection
- * @property-read list<array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}> $visibleRowActionSnapshots
+ * @property-read list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}> $visibleRowActionSnapshots
  * @property-read bool $hasRowLinkAction
  * @property-read bool $paginationShouldShow
+ * @property-read bool $isSearching
+ * @property-read int $matchingRowCount
+ * @property-read array{from: int, to: int} $displayedRange
  * @property-read int $paginationTotalPages
  * @property-read list<int|string> $paginationVisiblePages
  * @property-read bool $paginationHasPrevious
@@ -55,17 +64,20 @@ use Livewire\Component;
 class TableView extends Component
 {
     use ManagesBulkSelection;
+    use SearchesRows;
     use SyncsRowsAfterActions;
     use ToTable;
 
     /**
      * @var list<string>
      */
+    #[Locked]
     public array $headers = [];
 
     /**
      * @var list<string>
      */
+    #[Locked]
     public array $columnKeys = [];
 
     /**
@@ -73,6 +85,7 @@ class TableView extends Component
      *
      * @var list<class-string<Column>>
      */
+    #[Locked]
     public array $columnTypeClasses = [];
 
     /**
@@ -81,11 +94,21 @@ class TableView extends Component
      *
      * @var list<string|null>
      */
+    #[Locked]
     public array $dualColumnDataKeys = [];
+
+    /**
+     * Parallel to {@see $columnKeys}: what a column object was built with, see {@see Column::options()}.
+     *
+     * @var list<array<string, mixed>>
+     */
+    #[Locked]
+    public array $columnOptions = [];
 
     /**
      * @var list<array<array-key, mixed>>
      */
+    #[Locked]
     public array $rows = [];
 
     public ?string $sortBy = null;
@@ -104,6 +127,7 @@ class TableView extends Component
      */
     public bool $flipSortIndicatorGlyphs = true;
 
+    #[Locked]
     public string $emptyMessage = 'No rows to display.';
 
     /**
@@ -128,6 +152,7 @@ class TableView extends Component
      * CSS {@code max-height} on the table scroll wrapper — enables vertical overflow when rows exceed this box.
      * Mirrors {@see Options::getVerticalMaxHeight()} unless overridden in {@see mount()}.
      */
+    #[Locked]
     public ?string $verticalMaxHeight = null;
 
     /**
@@ -165,18 +190,21 @@ class TableView extends Component
     /**
      * Row attribute used to identify records for actions ({@see TableRowActionId}).
      */
+    #[Locked]
     public string $actionIdKey = 'id';
 
     /**
      * Serialized {@see Options::getRowEmphasis()} closure for per-row styling (built in {@see mount()}).
      */
+    #[Locked]
     public string $serializedRowEmphasisClosure = '';
 
     /**
      * Serialized {@see Action} definitions for row links + bulk toolbar (built in {@see mount()}).
      *
-     * @var list<array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
+     * @var list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
      */
+    #[Locked]
     public array $actionSnapshots = [];
 
     /**
@@ -187,6 +215,7 @@ class TableView extends Component
     /**
      * Stable DOM id for the bulk actions select when multiple tables exist on one page.
      */
+    #[Locked]
     public string $bulkActionsSelectId = '';
 
     /**
@@ -194,6 +223,7 @@ class TableView extends Component
      *
      * @var list<array{columnKey: string, label: string, type: string, enumOptions: ?array<string, string>, moneyDivisor: ?int, textMatch?: 'substring'|'exact', allowMultiple?: bool, temporalBounds?: array{min: string, max: string}|null}>
      */
+    #[Locked]
     public array $filterDefinitions = [];
 
     /**
@@ -225,8 +255,13 @@ class TableView extends Component
         string|bool|null $scrollbarVertical = null,
         ?string $verticalMaxHeight = null,
         int|string|null $perPage = null,
+        ?bool $searchable = null,
+        ?string $searchPlaceholder = null,
     ): void {
         $table ??= new Table([]);
+
+        $this->searchable = $searchable ?? $table->options()->getSearchable();
+        $this->searchPlaceholder = $searchPlaceholder ?? $table->options()->getSearchPlaceholder() ?? __('tableui::search.placeholder');
 
         $this->stripping = $stripping ?? $table->options()->getStripping();
 
@@ -247,11 +282,12 @@ class TableView extends Component
 
         $this->bulkActionsSelectId = 'tableui-bulk-actions-'.bin2hex(random_bytes(4));
 
-        $this->actionSnapshots = array_map(
+        $this->actionSnapshots = self::withUniqueKeys(array_map(
             static function (Action $action): array {
                 $target = $action->getTarget();
 
                 return [
+                    'key' => $action->name(),
                     'name' => $action->name(),
                     'label' => $action->label(),
                     'bulk' => $action->isBulk(),
@@ -264,7 +300,7 @@ class TableView extends Component
                 ];
             },
             $table->actions()->items()
-        );
+        ));
 
         $this->sortDirection = strtolower($sortDirection) === 'desc' ? 'desc' : 'asc';
 
@@ -293,12 +329,14 @@ class TableView extends Component
                 $this->columnKeys
             );
             $this->dualColumnDataKeys = array_fill(0, count($this->columnKeys), null);
+            $this->columnOptions = array_fill(0, count($this->columnKeys), []);
         } else {
             $this->headers = [];
             $this->rows = [];
             $this->columnKeys = [];
             $this->columnTypeClasses = [];
             $this->dualColumnDataKeys = [];
+            $this->columnOptions = [];
         }
 
         if ($sortBy !== null && in_array($sortBy, $this->columnKeys, true)) {
@@ -364,6 +402,7 @@ class TableView extends Component
     }
 
     /**
+     * What the viewer chose counts first, unless the table shows all rows ({@code 0}).
      * When Livewire passes a numeric {@code perPage}, it overrides {@see Table::options()} for this component only.
      * Otherwise use {@see Options::getPerPage()} (from {@code config('tableui.pagination')} or {@see Options} constructor).
      *
@@ -371,11 +410,15 @@ class TableView extends Component
      */
     private static function resolvePaginationPerPage(mixed $mountPerPage, Options $options): int
     {
-        if ($mountPerPage !== null && $mountPerPage !== '' && is_numeric($mountPerPage)) {
-            return Options::resolvePerPage($mountPerPage);
+        $rows = $mountPerPage !== null && $mountPerPage !== '' && is_numeric($mountPerPage)
+            ? Options::resolvePerPage($mountPerPage)
+            : $options->getPerPage();
+        if ($rows === 0) {
+            return 0;
         }
+        $chosen = app(RemembersPageSize::class)->get();
 
-        return $options->getPerPage();
+        return in_array($chosen, Options::pageSizes(), true) ? $chosen : $rows;
     }
 
     private function hydrateFiltersFromTable(Table $table): void
@@ -459,6 +502,7 @@ class TableView extends Component
 
         $this->applyFormattedFilterInputs();
 
+        $this->forgetHiddenSelection();
         $this->clampPaginationPage();
     }
 
@@ -721,7 +765,7 @@ class TableView extends Component
     /**
      * Snapshots for actions with {@code bulk: true} (toolbar select options).
      *
-     * @return list<array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
+     * @return list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
      */
     public function getBulkActionSnapshotsProperty(): array
     {
@@ -750,7 +794,7 @@ class TableView extends Component
     /**
      * Row-action columns exclude metadata-only actions such as {@see ActionTypes\RowLinkAction}.
      *
-     * @return list<array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
+     * @return list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
      */
     public function getVisibleRowActionSnapshotsProperty(): array
     {
@@ -772,6 +816,24 @@ class TableView extends Component
         }
 
         return false;
+    }
+
+    /**
+     * Two actions of the same class share a name. Each gets a key of its own, so that the chosen one runs.
+     *
+     * @param  list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>  $snapshots
+     * @return list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>
+     */
+    private static function withUniqueKeys(array $snapshots): array
+    {
+        $seen = [];
+
+        foreach ($snapshots as $index => $snapshot) {
+            $count = $seen[$snapshot['name']] = ($seen[$snapshot['name']] ?? 0) + 1;
+            $snapshots[$index]['key'] = $snapshot['name'].($count > 1 ? '#'.$count : '');
+        }
+
+        return $snapshots;
     }
 
     /**
@@ -808,7 +870,7 @@ class TableView extends Component
     /**
      * Resolved href for a row action snapshot, or null when using dispatch-only or missing target.
      *
-     * @param  array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}  $snapshot
+     * @param  array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}  $snapshot
      * @param  array<array-key, mixed>  $row
      */
     public function rowActionHref(array $snapshot, array $row): ?string
@@ -841,13 +903,18 @@ class TableView extends Component
     /**
      * Runs the row action: in-place refresh for mutating targets, SPA navigation for view/edit links,
      * executes a serialized {@see \Closure} when present, otherwise dispatches {@code tableui-row-action}.
+     *
+     * The closure of a bulk action always gets a list of rows, here a list of one.
+     *
+     * @param  string  $action  Key or name of the action
      */
-    public function runRowAction(string $actionName, string $rowKey): void
+    public function runRowAction(string $action, string $rowKey): void
     {
-        $snapshot = $this->actionSnapshotFor($actionName);
+        $snapshot = $this->actionSnapshotFor($action);
         if ($snapshot === null) {
             return;
         }
+        $actionName = $snapshot['name'];
 
         $row = $this->rowDataForKey($rowKey);
         if ($row === null) {
@@ -857,7 +924,7 @@ class TableView extends Component
         $payload = $snapshot['serializedClosure'] ?? '';
         if ($payload !== '') {
             $invokable = SerializableClosurePayload::decode($payload);
-            $result = $invokable($row);
+            $result = $invokable($snapshot['bulk'] ? [$row] : $row);
             $this->syncTableAfterAction($actionName, [$rowKey], $result);
 
             return;
@@ -865,7 +932,7 @@ class TableView extends Component
 
         $href = $this->rowActionHref($snapshot, $row);
         if ($href !== null && $this->actionAppliesInPlace($actionName)) {
-            $this->invokeApplicationGetRoute($href);
+            $this->invokeApplicationRoute($href, $this->actionRemovesRows($actionName) ? self::deleteMethod() : 'GET');
             $this->syncTableAfterAction($actionName, [$rowKey], null);
 
             return;
@@ -895,7 +962,7 @@ class TableView extends Component
      */
     protected function invokeBulkSerializedClosureIfPresent(): bool
     {
-        $snapshot = $this->actionSnapshotFor($this->bulkActionSelection);
+        $snapshot = $this->bulkSnapshotFor($this->bulkActionSelection);
         if ($snapshot === null) {
             return false;
         }
@@ -909,20 +976,41 @@ class TableView extends Component
         $invokable = SerializableClosurePayload::decode($payload);
         $result = $invokable($rows);
         $selectedKeys = $this->selectedRowKeys;
-        $this->syncTableAfterAction($this->bulkActionSelection, $selectedKeys, $result);
+        $this->syncTableAfterAction($snapshot['name'], $selectedKeys, $result);
         $this->selectedRowKeys = [];
 
         return true;
     }
 
     /**
-     * @return array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}|null
+     * @return array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}|null
      */
-    private function actionSnapshotFor(string $actionName): ?array
+    private function actionSnapshotFor(string $keyOrName): ?array
     {
-        foreach ($this->actionSnapshots as $snapshot) {
-            if (($snapshot['name'] ?? '') === $actionName) {
-                return $snapshot;
+        return self::findSnapshot($this->actionSnapshots, $keyOrName);
+    }
+
+    /**
+     * Only bulk actions: a row action of the same name must not run for the selected rows.
+     *
+     * @return array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}|null
+     */
+    protected function bulkSnapshotFor(string $keyOrName): ?array
+    {
+        return self::findSnapshot($this->getBulkActionSnapshotsProperty(), $keyOrName);
+    }
+
+    /**
+     * @param  list<array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}>  $snapshots
+     * @return array{key: string, name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}|null
+     */
+    private static function findSnapshot(array $snapshots, string $keyOrName): ?array
+    {
+        foreach (['key', 'name'] as $by) {
+            foreach ($snapshots as $snapshot) {
+                if ($snapshot[$by] === $keyOrName) {
+                    return $snapshot;
+                }
             }
         }
 
@@ -1013,7 +1101,7 @@ class TableView extends Component
 
         $className = $this->columnTypeClasses[$columnIndex] ?? Column::class;
         $dualKey = $this->dualColumnDataKeys[$columnIndex] ?? null;
-        $column = ColumnFactory::make($key, $className, $dualKey);
+        $column = ColumnFactory::make($key, $className, $dualKey, $this->columnOptions[$columnIndex] ?? []);
         $value = data_get($row, $key);
 
         return $registry->rendererFor($column)->renderCell($column, $value);
@@ -1052,6 +1140,37 @@ class TableView extends Component
         $this->clampPaginationPage();
     }
 
+    /** The viewer wants another number of rows, in this and all other tables. The first row on screen stays on screen. */
+    public function setPageSize(int|string $rows): void
+    {
+        $rows = (int) $rows;
+        if ($this->paginationPerPage <= 0 || ! in_array($rows, Options::pageSizes(), true)) {
+            return;
+        }
+        $first = ($this->paginationPage - 1) * $this->paginationPerPage;
+        $this->paginationPerPage = $this->paginationPerPageMount = $rows;
+        $this->paginationPage = intdiv($first, $rows) + 1;
+        $this->clampPaginationPage();
+        app(RemembersPageSize::class)->put($rows);
+    }
+
+    /**
+     * Choices for the footer, with the current number. Empty when even the smallest page would hold every row.
+     *
+     * @return list<int>
+     */
+    public function getPageSizeChoicesProperty(): array
+    {
+        $sizes = Options::pageSizes();
+        if ($this->paginationPerPage <= 0 || $sizes === [] || count($this->rows) <= min($sizes)) {
+            return [];
+        }
+        $sizes = array_values(array_unique([...$sizes, $this->paginationPerPage]));
+        sort($sizes);
+
+        return $sizes;
+    }
+
     public function previousPaginationPage(): void
     {
         $this->paginationPage = max(1, $this->paginationPage - 1);
@@ -1077,6 +1196,42 @@ class TableView extends Component
         $page = max(1, min($this->paginationPage, $totalPages));
 
         return array_slice($prepared, ($page - 1) * $this->paginationPerPage, $this->paginationPerPage);
+    }
+
+    /** Rows left after the search and the filters, on all pages. */
+    public function getMatchingRowCountProperty(): int
+    {
+        return count($this->filteredThenSortedRows());
+    }
+
+    /**
+     * Position of the first and last row of this page among the matching rows, 1-based.
+     *
+     * @return array{from: int, to: int}
+     */
+    public function getDisplayedRangeProperty(): array
+    {
+        $total = $this->matchingRowCount;
+        if (! $this->paginationShouldShow) {
+            return ['from' => min(1, $total), 'to' => $total];
+        }
+        $from = ($this->paginationPage - 1) * $this->paginationPerPage + 1;
+
+        return ['from' => $from, 'to' => min($total, $from + $this->paginationPerPage - 1)];
+    }
+
+    /** Money is right-aligned, so that amounts can be compared. */
+    public function columnIsNumeric(int $columnIndex): bool
+    {
+        return is_a($this->columnTypeClasses[$columnIndex] ?? Column::class, MoneyColumn::class, true);
+    }
+
+    /** Dates and numbers stay on one line. */
+    public function columnIsShort(int $columnIndex): bool
+    {
+        $type = $this->columnTypeClasses[$columnIndex] ?? Column::class;
+
+        return is_a($type, TimestampColumn::class, true) || is_a($type, NumberColumn::class, true);
     }
 
     /**
@@ -1154,13 +1309,13 @@ class TableView extends Component
     }
 
     /**
-     * Active filters narrow the in-memory dataset; sorting applies to that full filtered set before pagination slices.
+     * The search and active filters narrow the in-memory dataset; sorting applies to that full filtered set before pagination slices.
      *
      * @return list<array<array-key, mixed>>
      */
     protected function filteredThenSortedRows(): array
     {
-        $filtered = $this->applyFiltersToRows($this->rows);
+        $filtered = $this->applyFiltersToRows($this->applySearchToRows($this->rows));
 
         return $this->sortRows($filtered);
     }
@@ -1227,13 +1382,13 @@ class TableView extends Component
     }
 
     /**
-     * @param  list<array<array-key, mixed>>  $rows
+     * @param  array<int, array<array-key, mixed>>  $rows
      * @return list<array<array-key, mixed>>
      */
     private function applyFiltersToRows(array $rows): array
     {
         if ($this->filterDefinitions === []) {
-            return $rows;
+            return array_values($rows);
         }
 
         return array_values(array_filter(
@@ -1322,6 +1477,7 @@ class TableView extends Component
             static fn (Column $column): ?string => $column instanceof DualColumn ? $column->dataKey() : null,
             $columns->items()
         );
+        $this->columnOptions = array_map(static fn (Column $column): array => $column->options(), $columns->items());
         $this->rows = $table
             ->map(fn (Model $model): array => $this->rowPayloadFromModel($model, $requiredRowKeys))
             ->values()

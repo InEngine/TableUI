@@ -160,13 +160,14 @@
                 id="{{ $inputId }}"
                 type="{{ $inputType }}"
                 @if ($inputmode !== null && $inputmode !== '') inputmode="{{ $inputmode }}" @endif
-                class="table-ui__filter-input w-full min-w-0 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm focus:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400/35 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:focus:border-gray-500 dark:focus:ring-gray-500/40"
+                class="table-ui__filter-input w-full min-w-0 px-2 py-1.5 text-sm"
                 x-model="draft"
                 @focus="open = true"
                 @input="open = true"
                 @keydown.enter.prevent="commitDraft(); open = filteredOptionKeys.length > 0"
                 @keydown.escape.stop="open = false"
-                placeholder="{{ __('Type to filter, Enter to add') }}"
+                placeholder="{{ __('Filter') }}"
+                title="{{ __('Type to filter, Enter to add') }}"
                 autocomplete="off"
                 role="combobox"
                 aria-autocomplete="list"
@@ -186,11 +187,11 @@
             <template x-for="tag in selectedChips" :key="String(tag)">
                 <button
                     type="button"
-                    class="table-ui__filter-typeahead-multi-chip rounded-md bg-gray-100 px-2 py-0.5 text-left text-xs font-medium text-gray-800 ring-1 ring-inset ring-gray-200 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:ring-gray-600 dark:hover:bg-gray-700"
+                    class="table-ui__filter-typeahead-multi-chip px-2 py-0.5 text-left text-xs font-medium"
                     @click.stop="remove(tag)"
                 >
                     <span class="table-ui__filter-typeahead-multi-chip-label" x-text="labelFor(tag)"></span>
-                    <span class="shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true">×</span>
+                    <span class="shrink-0" aria-hidden="true">×</span>
                     <span class="sr-only">{{ __('Remove') }}</span>
                 </button>
             </template>
@@ -202,7 +203,7 @@
         x-show="open && filteredOptionKeys.length > 0"
         x-transition.opacity.duration.150ms
         id="{{ $listboxId }}"
-        class="table-ui__filter-enum-multi-panel table-ui__filter-dropdown-panel fixed overflow-y-auto rounded-md border border-gray-200 bg-white py-1 text-left text-sm shadow-lg ring-1 ring-black/5 dark:border-gray-600 dark:bg-gray-900 dark:ring-white/10"
+        class="table-ui__filter-enum-multi-panel table-ui__filter-dropdown-panel fixed overflow-y-auto py-1 text-left text-sm"
         :style="panelStyle"
         role="listbox"
         aria-multiselectable="true"

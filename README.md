@@ -40,7 +40,7 @@ $table = Table::fromCollection(User::query()->latest()->limit(50)->get());
 ```
 
 ```blade
-<livewire:tableui.table-view :table="$table" />
+<livewire:tableui.table :table="$table" />
 ```
 
 When you omit the optional arguments, TableUI will:
@@ -84,6 +84,18 @@ Flags you may find useful:
 - **`actionIdKey`** — which row attribute identifies the record for actions (`id` by default; you can also set this
   globally with `config('tableui.action_id_key')`). Keep this aligned with how your routes and handlers resolve models,
   even if the visible or sort column is `hid`.
+
+### Search
+
+Every table has a search box. A row stays when each word occurs somewhere in its visible columns, in any order. Search
+works together with the filters.
+
+```php
+new Options(searchable: false);                       // no search box on this table
+new Options(searchPlaceholder: 'Search customers');    // another hint
+```
+
+`tableui.search.enabled` in the config turns it off for all tables.
 
 ### Row and bulk actions
 
@@ -135,6 +147,15 @@ $table = Table::fromCollection(
     ]),
 );
 ```
+
+The closure of an action with `bulk: true` always gets a list of rows, also from the button in a row. Two actions of the
+same class may stand next to each other, as above.
+
+**Check in the closure who is asking.** The rows were read when the table was built, and rights can change since. Load
+the record again by its id and authorize the change.
+
+**Delete with an address:** a `DeleteAction` with a text target sends a `DELETE` request to it, so register the route with
+`Route::delete()`. An app that still deletes on a GET route can set `tableui.delete_method` to `GET`.
 
 **Bulk toolbar:** when your table has bulk-capable actions, you can select rows, run an action from the toolbar, use
 **Select all** / **Deselect All** for the current page, and clear the whole selection with the dedicated **Deselect
@@ -200,6 +221,24 @@ Built-in types live under **`ColumnTypes/`**:
 `Column` and `ColumnFactory` sit alongside those folders.
 
 ## Customization
+
+### Theme
+
+Set what differs from the defaults in `config/tableui.php`. A color is a name from your Tailwind theme (`primary` becomes
+`var(--color-primary)`), a hex value or any CSS color.
+
+```php
+'theme' => [
+    'primary' => 'primary',
+    'secondary' => 'secondary',
+    'surface' => '#ffffff',
+    'border' => 'line',
+    'radius' => '0.5rem',
+],
+```
+
+Other keys: `on_primary`, `danger`, `header`, `text`, `muted`, `stripe`, `hover`, `control`, `control_radius`, `cell_x`,
+`cell_y` and `font_size`. The same values can be set in CSS as `--table-ui-*`, for example `--table-ui-border`.
 
 ### Tailwind CSS (v4)
 

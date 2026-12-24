@@ -8,7 +8,7 @@ use InEngine\TableUI\FluentColumns\Concerns\HasCss;
 
 /**
  * Fluent column descriptor base (legacy-style builders). Prefer {@see Column} for TableUI
- * domain tables; this hierarchy exists for hosts porting {@code App\Components\Table\Columns\*} patterns.
+ * domain tables; this hierarchy exists for hosts that port column classes of their own.
  */
 abstract class BaseColumn
 {

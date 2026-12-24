@@ -28,13 +28,15 @@
     @if (count($headers) === 0 && count($rows) === 0)
         <p class="table-ui__empty" role="status">{{ $emptyMessage }}</p>
     @else
-        <div class="table-ui__sheet">
+        <div class="table-ui__sheet table-ui__sheet--fit-{{ match (true) { $totalColspan <= 4 => 's', $totalColspan <= 6 => 'm', $totalColspan <= 8 => 'l', default => 'xl' } }}">
             @include('tableui::components.table.toolbar')
             <div
+                wire:loading.delay.class="table-ui__scroll--busy"
                 @class(['table-ui__scroll', 'min-w-0', 'min-h-0', $tableUiScrollX, $tableUiScrollY])
                 @if(filled($this->verticalMaxHeight)) style="max-height: {{ e($this->verticalMaxHeight) }};" @endif
             >
-                <table class="table-ui__table">
+                {{-- The roles keep it a table for screen readers when rows are shown as cards. --}}
+                <table class="table-ui__table" role="table">
                     @include('tableui::components.table.thead')
                     @if ($hasFilterPanel && $filtersPanelOpen && count($columnKeys) > 0)
                         @include('tableui::components.table.filter-row')
@@ -44,15 +46,21 @@
                             @include('tableui::components.table.row')
                         @empty
                             <tr>
-                                <td class="table-ui__td" colspan="{{ $totalColspan }}">
-                                    {{ $emptyMessage }}
+                                <td class="table-ui__td table-ui__td--empty" colspan="{{ $totalColspan }}">
+                                    @if (count($rows) === 0)
+                                        {{ $emptyMessage }}
+                                    @elseif ($this->isSearching && $this->activeFilterCount === 0)
+                                        {{ __('tableui::search.no_matches_for', ['search' => trim($search)]) }}
+                                    @else
+                                        {{ __('tableui::search.no_matches') }}
+                                    @endif
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            @include('tableui::components.table.pagination')
+            @include('tableui::components.table.footer')
         </div>
     @endif
 </div>
