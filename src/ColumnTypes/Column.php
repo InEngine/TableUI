@@ -46,7 +46,11 @@ class Column implements BuildsColumnFromAttributeKey, DefinesColumnRenderers, Pr
      */
     public function toLabel(): string
     {
-        return $this->formatAttributeKeyAsLabel($this->attributeKey);
+        $label = $this->formatAttributeKeyAsLabel($this->attributeKey);
+        // An app can translate the names of its columns in its JSON language files.
+        $translated = __($label);
+
+        return is_string($translated) ? $translated : $label;
     }
 
     /**
