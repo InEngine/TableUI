@@ -7,7 +7,7 @@
         'table-ui__tr--row-link cursor-pointer' => $this->hasRowLinkAction,
         'table-ui__tr--emphasis-bold' => $rowEmphasis === 'bold',
         'table-ui__tr--emphasis-highlight' => $rowEmphasis === 'highlight',
-        'odd:bg-gray-50/90 dark:odd:bg-gray-900/45 odd:hover:bg-gray-100 dark:odd:hover:bg-gray-800/70' => $stripping,
+        'table-ui__tr--striped' => $stripping,
     ])
     wire:key="table-ui-r-{{ $rowKey }}-v{{ $this->tableDataRevision }}"
     @if ($this->hasRowLinkAction)
@@ -32,7 +32,7 @@
         </td>
     @endif
     @foreach ($columnKeys as $cellIndex => $columnKey)
-        <td class="table-ui__td" wire:key="table-ui-r-{{ $rowKey }}-c-{{ $cellIndex }}-v{{ $this->tableDataRevision }}">
+        <td @class(['table-ui__td', 'table-ui__td--numeric' => $this->columnIsNumeric($cellIndex)]) wire:key="table-ui-r-{{ $rowKey }}-c-{{ $cellIndex }}-v{{ $this->tableDataRevision }}">
             {!! $this->renderCellForRow($row, $cellIndex) !!}
         </td>
     @endforeach

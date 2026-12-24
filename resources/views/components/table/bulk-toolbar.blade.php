@@ -1,36 +1,5 @@
-{{-- Bulk selection controls (nested inside {@see toolbar}); primary + Actions select. --}}
+{{-- Controls for the selected rows (nested inside {@see toolbar}). Select all is the checkbox in the header. --}}
 <div class="table-ui__bulk-controls">
-    @if ($bulkActionSelection === '')
-        <button
-            type="button"
-            wire:click="toggleSelectAll"
-            class="{{ $this->allDisplayedSelected ? 'table-ui__deselect-all' : 'table-ui__select-all' }}"
-            aria-pressed="{{ $this->allDisplayedSelected ? 'true' : 'false' }}"
-        >
-            {{ $this->allDisplayedSelected ? __('Deselect All') : __('Select all') }}
-        </button>
-    @else
-        <button
-            type="button"
-            wire:click="executeBulkAction"
-            class="{{ $this->actionButtonClasses($bulkActionSelection) }}"
-            @disabled($this->isBulkActionButtonDisabled)
-        >
-            @php
-                $activeBulk = collect($this->bulkActionSnapshots)->firstWhere('name', $bulkActionSelection);
-            @endphp
-            {{ $activeBulk['label'] ?? $bulkActionSelection }}
-        </button>
-        @if ($this->selectedRowKeys !== [])
-            <button
-                type="button"
-                wire:click="clearBulkRowSelection"
-                class="table-ui__deselect-all"
-            >
-                {{ __('Deselect All') }}
-            </button>
-        @endif
-    @endif
     @if ($this->hasBulkActionOptions)
         <div class="table-ui__bulk-actions">
             <label for="{{ $bulkActionsSelectId }}" class="sr-only">{{ __('Actions') }}</label>
@@ -54,5 +23,21 @@
                 </span>
             @endif
         </div>
+    @endif
+    @if ($bulkActionSelection !== '')
+        @php($activeBulk = collect($this->bulkActionSnapshots)->firstWhere('name', $bulkActionSelection))
+        <button
+            type="button"
+            wire:click="executeBulkAction"
+            class="{{ $this->actionButtonClasses($bulkActionSelection) }}"
+            @disabled($this->isBulkActionButtonDisabled)
+        >
+            {{ $activeBulk['label'] ?? $bulkActionSelection }}
+        </button>
+    @endif
+    @if ($this->selectedRowKeys !== [])
+        <button type="button" wire:click="clearBulkRowSelection" class="table-ui__deselect-all">
+            {{ __('Deselect All') }}
+        </button>
     @endif
 </div>

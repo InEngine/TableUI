@@ -42,3 +42,21 @@ it('builds inline styles for semantic custom colors', function (): void {
         '--table-ui-primary: var(--color-primary); --table-ui-secondary: var(--color-secondary);'
     );
 });
+
+it('accepts CSS colors and the optional theme keys, and leaves out what is not valid', function (): void {
+    config()->set('tableui.theme', [
+        'primary' => '#253d5b',
+        'secondary' => 'rgb(0 0 0 / 50%)',
+        'surface' => 'var(--brand)',
+        'border' => 'line',
+        'text' => 'red; background: url(x)',
+        'cell_y' => '0.5rem',
+        'radius' => '1rem; color: red',
+        'control_radius' => 0,
+    ]);
+
+    expect(TableUiTheme::inlineStyleAttribute())->toBe(
+        '--table-ui-primary: #253d5b; --table-ui-secondary: rgb(0 0 0 / 50%); --table-ui-surface: var(--brand); '
+        .'--table-ui-border: var(--color-line); --table-ui-control-radius: 0; --table-ui-cell-y: 0.5rem;'
+    );
+});

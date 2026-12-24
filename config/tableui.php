@@ -105,12 +105,45 @@ return [
     | • A custom / semantic name from your @theme: "primary", "secondary", "brand"
     | • Optional utility-style prefix (stripped): "text-gray-600", "bg-primary"
     |
-    | Used by resources/css/tableui.css for header labels, sort controls, and subtle borders.
+    | • A CSS color: "#253d5b", "oklch(0.4 0.1 250)", "var(--brand)"
+    |
+    | The keys below that are commented out are optional. Without them the stylesheet picks a neutral look for light
+    | and dark mode. A value set here applies to both modes; to set them apart, set the CSS variables instead, such as
+    | `.dark { --table-ui-surface: #111 }`. Each key is a variable: control_radius is --table-ui-control-radius.
+    | Tailwind only outputs theme colors your CSS uses; put a color used only here in `@theme static`.
     |
     */
     'theme' => [
         'primary' => 'gray-600',
         'secondary' => 'blue-600',
+        // 'on_primary' => 'white',      Text on the primary color
+        // 'danger' => 'red-600',        Delete buttons
+        // 'surface' => 'white',         Background of the table
+        // 'header' => 'gray-50',        Background of the header and filters
+        // 'text' => 'gray-900',
+        // 'muted' => 'gray-500',        Hints, counts and placeholders
+        // 'border' => 'gray-200',
+        // 'stripe' => 'gray-50',        Every other row
+        // 'hover' => 'gray-100',        Row under the mouse
+        // 'control' => 'white',         Background of inputs and buttons
+        // 'radius' => '0.5rem',         Corners of the table
+        // 'control_radius' => '0.375rem',
+        // 'cell_x' => '0.75rem',        Space in the cells
+        // 'cell_y' => '0.625rem',
+        // 'font_size' => '0.875rem',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Search
+    |--------------------------------------------------------------------------
+    |
+    | A search box above the table that looks through the text of all visible columns. Override per table with
+    | {@see \InEngine\TableUI\Options::setSearchable()} or the Livewire mount argument {@code searchable}.
+    |
+    */
+    'search' => [
+        'enabled' => true,
     ],
 
     /*

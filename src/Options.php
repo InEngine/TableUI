@@ -58,6 +58,8 @@ final class Options
      */
     private ?Closure $rowEmphasis = null;
 
+    private bool $searchable;
+
     /**
      * @param  bool  $stripping  Default: true
      * @param  ?string  $defaultSortColumn  When non-null and present on the table, used as initial sort column (also works for legacy headers/rows). When null, {@see TableView} infers {@code id} or the first column only for non-empty domain {@see Table} payloads.
@@ -70,6 +72,8 @@ final class Options
      * @param  bool  $flipSortIndicatorGlyphs  When true (default), swap ↑/↓ in the sort button (ascending → ↓, descending → ↑). Pass false for classic arrows.
      * @param  ?string  $actionIdKey  {@code null} uses {@code config('tableui.action_id_key', 'id')}.
      * @param  (Closure(array<string, mixed>): (RowEmphasis|string|null)|null)|null  $rowEmphasis  When set, {@see Livewire\TableView} applies {@code bold} or {@code highlight} styling per row.
+     * @param  ?bool  $searchable  Search box over the visible columns; {@code null} uses {@code config('tableui.search.enabled')}.
+     * @param  ?string  $searchPlaceholder  {@code null} uses the translation {@code tableui::search.placeholder}.
      *
      * @throws InvalidArgumentException When {@see defaultSortDirection} is not asc/desc, or scrollbar modes are invalid.
      */
@@ -85,6 +89,8 @@ final class Options
         bool $flipSortIndicatorGlyphs = true,
         ?string $actionIdKey = null,
         ?Closure $rowEmphasis = null,
+        ?bool $searchable = null,
+        private ?string $searchPlaceholder = null,
     ) {
         $resolvedSortDirection = $defaultSortDirection ?? (string) config('tableui.default_sort_direction', 'asc');
         $this->assertDefaultSortDirection($resolvedSortDirection);
@@ -100,6 +106,7 @@ final class Options
         $this->flipSortIndicatorGlyphs = $flipSortIndicatorGlyphs;
         $this->actionIdKey = self::normalizeActionIdKey($actionIdKey);
         $this->rowEmphasis = $rowEmphasis;
+        $this->searchable = $searchable ?? filter_var(config('tableui.search.enabled', true), FILTER_VALIDATE_BOOLEAN);
     }
 
     public static function normalizeActionIdKey(?string $actionIdKey): string
@@ -330,6 +337,26 @@ final class Options
     public function setFlipSortIndicatorGlyphs(bool $flipSortIndicatorGlyphs): void
     {
         $this->flipSortIndicatorGlyphs = $flipSortIndicatorGlyphs;
+    }
+
+    public function getSearchable(): bool
+    {
+        return $this->searchable;
+    }
+
+    public function setSearchable(bool $searchable): void
+    {
+        $this->searchable = $searchable;
+    }
+
+    public function getSearchPlaceholder(): ?string
+    {
+        return $this->searchPlaceholder;
+    }
+
+    public function setSearchPlaceholder(?string $searchPlaceholder): void
+    {
+        $this->searchPlaceholder = $searchPlaceholder;
     }
 
     public function getActionIdKey(): string

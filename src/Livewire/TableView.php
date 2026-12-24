@@ -8,10 +8,12 @@ use InEngine\TableUI\ActionTypes\Action;
 use InEngine\TableUI\ColumnTypes\Column;
 use InEngine\TableUI\ColumnTypes\ColumnFactory;
 use InEngine\TableUI\ColumnTypes\Complex\DualColumn;
+use InEngine\TableUI\ColumnTypes\Complex\MoneyColumn;
 use InEngine\TableUI\Concerns\ToTable;
 use InEngine\TableUI\FilterTypes\FilterDefinition;
 use InEngine\TableUI\FilterTypes\FilterType;
 use InEngine\TableUI\Livewire\Concerns\ManagesBulkSelection;
+use InEngine\TableUI\Livewire\Concerns\SearchesRows;
 use InEngine\TableUI\Livewire\Concerns\SyncsRowsAfterActions;
 use InEngine\TableUI\Options;
 use InEngine\TableUI\Rendering\ColumnRendererRegistry;
@@ -45,6 +47,9 @@ use Livewire\Component;
  * @property-read list<array{name: string, label: string, bulk: bool, target: ?string, serializedClosure: string, isButton: bool, showInRowColumn: bool}> $visibleRowActionSnapshots
  * @property-read bool $hasRowLinkAction
  * @property-read bool $paginationShouldShow
+ * @property-read bool $isSearching
+ * @property-read int $matchingRowCount
+ * @property-read array{from: int, to: int} $displayedRange
  * @property-read int $paginationTotalPages
  * @property-read list<int|string> $paginationVisiblePages
  * @property-read bool $paginationHasPrevious
@@ -55,6 +60,7 @@ use Livewire\Component;
 class TableView extends Component
 {
     use ManagesBulkSelection;
+    use SearchesRows;
     use SyncsRowsAfterActions;
     use ToTable;
 
@@ -225,8 +231,13 @@ class TableView extends Component
         string|bool|null $scrollbarVertical = null,
         ?string $verticalMaxHeight = null,
         int|string|null $perPage = null,
+        ?bool $searchable = null,
+        ?string $searchPlaceholder = null,
     ): void {
         $table ??= new Table([]);
+
+        $this->searchable = $searchable ?? $table->options()->getSearchable();
+        $this->searchPlaceholder = $searchPlaceholder ?? $table->options()->getSearchPlaceholder() ?? __('tableui::search.placeholder');
 
         $this->stripping = $stripping ?? $table->options()->getStripping();
 
@@ -459,6 +470,7 @@ class TableView extends Component
 
         $this->applyFormattedFilterInputs();
 
+        $this->forgetHiddenSelection();
         $this->clampPaginationPage();
     }
 
@@ -1079,6 +1091,34 @@ class TableView extends Component
         return array_slice($prepared, ($page - 1) * $this->paginationPerPage, $this->paginationPerPage);
     }
 
+    /** Rows left after the search and the filters, on all pages. */
+    public function getMatchingRowCountProperty(): int
+    {
+        return count($this->filteredThenSortedRows());
+    }
+
+    /**
+     * Position of the first and last row of this page among the matching rows, 1-based.
+     *
+     * @return array{from: int, to: int}
+     */
+    public function getDisplayedRangeProperty(): array
+    {
+        $total = $this->matchingRowCount;
+        if (! $this->paginationShouldShow) {
+            return ['from' => min(1, $total), 'to' => $total];
+        }
+        $from = ($this->paginationPage - 1) * $this->paginationPerPage + 1;
+
+        return ['from' => $from, 'to' => min($total, $from + $this->paginationPerPage - 1)];
+    }
+
+    /** Money is right-aligned, so that amounts can be compared. */
+    public function columnIsNumeric(int $columnIndex): bool
+    {
+        return is_a($this->columnTypeClasses[$columnIndex] ?? Column::class, MoneyColumn::class, true);
+    }
+
     /**
      * True when the pager should render (filtered row count exceeds page size).
      */
@@ -1154,13 +1194,13 @@ class TableView extends Component
     }
 
     /**
-     * Active filters narrow the in-memory dataset; sorting applies to that full filtered set before pagination slices.
+     * The search and active filters narrow the in-memory dataset; sorting applies to that full filtered set before pagination slices.
      *
      * @return list<array<array-key, mixed>>
      */
     protected function filteredThenSortedRows(): array
     {
-        $filtered = $this->applyFiltersToRows($this->rows);
+        $filtered = $this->applyFiltersToRows($this->applySearchToRows($this->rows));
 
         return $this->sortRows($filtered);
     }
@@ -1227,13 +1267,13 @@ class TableView extends Component
     }
 
     /**
-     * @param  list<array<array-key, mixed>>  $rows
+     * @param  array<int, array<array-key, mixed>>  $rows
      * @return list<array<array-key, mixed>>
      */
     private function applyFiltersToRows(array $rows): array
     {
         if ($this->filterDefinitions === []) {
-            return $rows;
+            return array_values($rows);
         }
 
         return array_values(array_filter(

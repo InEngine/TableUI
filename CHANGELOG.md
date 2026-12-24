@@ -6,6 +6,10 @@ All notable changes to `TableUI` will be documented in this file.
 
 ### What's Changed
 
+* Search box above every table. All words have to occur in a row, in any order and in any column. Turn it off with `tableui.search.enabled` or per table with `Options(searchable: false)`
+* Themes: colors, borders, radius, spacing and font size come from `config('tableui.theme')` or from `--table-ui-*` CSS variables. Colors may be theme names, hex values or `var(...)`
+* New look: calmer header and rows, a checkbox to select all, right-aligned numbers and a row count below the table. Works in dark mode
+* Rows that search or filters hide are no longer selected, so a bulk action cannot reach them
 * Actions: sync table rows in Livewire after row and bulk actions (#9) by @excellentingenuity in https://github.com/InEngine/TableUI/pull/34
   * `ActionResponse` (`removeRows` / `patchRows` / `none`, plus `*ForRows` helpers)
   * `action_id_key` config + `Options` / `TableRowActionId` for selection keys and `{id}` URL tokens

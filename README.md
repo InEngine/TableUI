@@ -85,6 +85,18 @@ Flags you may find useful:
   globally with `config('tableui.action_id_key')`). Keep this aligned with how your routes and handlers resolve models,
   even if the visible or sort column is `hid`.
 
+### Search
+
+Every table has a search box. A row stays when each word occurs somewhere in its visible columns, in any order. Search
+works together with the filters.
+
+```php
+new Options(searchable: false);                       // no search box on this table
+new Options(searchPlaceholder: 'Search students');    // another hint
+```
+
+`tableui.search.enabled` in the config turns it off for all tables.
+
 ### Row and bulk actions
 
 You can pass an `Actions` collection as the fourth argument. String targets may include `{id}` (replaced from the
@@ -200,6 +212,24 @@ Built-in types live under **`ColumnTypes/`**:
 `Column` and `ColumnFactory` sit alongside those folders.
 
 ## Customization
+
+### Theme
+
+Set what differs from the defaults in `config/tableui.php`. A color is a name from your Tailwind theme (`primary` becomes
+`var(--color-primary)`), a hex value or any CSS color.
+
+```php
+'theme' => [
+    'primary' => 'primary',
+    'secondary' => 'secondary',
+    'surface' => '#ffffff',
+    'border' => 'line',
+    'radius' => '0.5rem',
+],
+```
+
+Other keys: `on_primary`, `danger`, `header`, `text`, `muted`, `stripe`, `hover`, `control`, `control_radius`, `cell_x`,
+`cell_y` and `font_size`. The same values can be set in CSS as `--table-ui-*`, for example `--table-ui-border`.
 
 ### Tailwind CSS (v4)
 
