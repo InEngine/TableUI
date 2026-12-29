@@ -119,7 +119,7 @@
         <button
             type="button"
             id="{{ $fieldId }}"
-            class="table-ui__filter-enum-multi-trigger box-border min-h-[2.25rem] w-full min-w-0 max-w-full items-start gap-1 overflow-hidden rounded-md border border-gray-300 bg-white px-2 py-1.5 text-left text-sm text-gray-900 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400/35 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800/80 dark:focus:ring-gray-500/40"
+            class="table-ui__filter-enum-multi-trigger box-border min-h-[2.25rem] w-full min-w-0 max-w-full items-start gap-1 overflow-hidden px-2 py-1.5 text-left text-sm transition-colors"
             @click="open = !open; if (open) { optionQuery = ''; }"
             @if ($ariaLabelledby !== null) aria-labelledby="{{ $ariaLabelledby }}" @endif
             aria-haspopup="listbox"
@@ -130,7 +130,7 @@
             <span class="table-ui__filter-enum-multi-summary-scroll min-w-0 overflow-hidden">
                 <span class="block min-w-0 break-words text-left leading-snug" x-text="hasSelection ? summary : allLabel"></span>
             </span>
-            <span class="shrink-0 pt-0.5 text-gray-500 dark:text-gray-400" aria-hidden="true">
+            <span class="shrink-0 pt-0.5" aria-hidden="true">
                 {!! \InEngine\TableUI\Support\HeroiconOutlineSvg::inlineSvg('chevron-down', 'shrink-0') !!}
             </span>
         </button>
@@ -140,13 +140,13 @@
         x-show="open"
         x-transition.opacity.duration.150ms
         id="{{ $listboxId }}"
-        class="table-ui__filter-enum-multi-panel table-ui__filter-dropdown-panel fixed overflow-y-auto rounded-md border border-gray-200 bg-white py-1 text-left text-sm shadow-lg ring-1 ring-black/5 dark:border-gray-600 dark:bg-gray-900 dark:ring-white/10"
+        class="table-ui__filter-enum-multi-panel table-ui__filter-dropdown-panel fixed overflow-y-auto py-1 text-left text-sm"
         :style="panelStyle"
         role="listbox"
         aria-multiselectable="true"
         aria-label="{{ __('Options') }}"
     >
-        <li class="sticky top-0 z-10 border-b border-gray-100 bg-white px-2 py-1.5 dark:border-gray-700 dark:bg-gray-900" role="presentation">
+        <li class="table-ui__filter-panel-search sticky top-0 z-10 px-2 py-1.5" role="presentation">
             <input
                 type="search"
                 class="table-ui__filter-input w-full text-xs"

@@ -14,8 +14,6 @@
 @source inline("underlined");
 @source inline("no-underlined");
 
-/* Row striping utilities applied via Blade @class(...) when stripping is enabled. */
-@source inline("odd:bg-gray-50/90 dark:odd:bg-gray-900/45 odd:hover:bg-gray-100 dark:odd:hover:bg-gray-800/70");
 
 /* Toolbar: bulk (left) + filters (right); bulk controls + primary / secondary theme button */
 @source inline("table-ui__sheet");
@@ -65,7 +63,6 @@
 @source inline("table-ui__bulk-selection-count-number");
 @source inline("table-ui__bulk-selection-count-suffix");
 @source inline("table-ui__actions-select");
-@source inline("table-ui__select-all");
 @source inline("table-ui__deselect-all");
 @source inline("table-ui__tr--emphasis-bold");
 @source inline("table-ui__tr--emphasis-highlight");
@@ -97,3 +94,13 @@
 @source inline("table-ui__pagination-nav--next");
 @source inline("table-ui__pagination-page");
 @source inline("table-ui__pagination-page--current");
+@source inline("table-ui__pagination-nav--first");
+@source inline("table-ui__pagination-nav--last");
+@source inline("table-ui__pagination-position");
+@source inline("table-ui__page-size");
+@source inline("table-ui__page-size-select");
+@source inline("table-ui__sheet--fit-s");
+@source inline("table-ui__sheet--fit-m");
+@source inline("table-ui__sheet--fit-l");
+@source inline("table-ui__sheet--fit-xl");
+@source inline("table-ui__td--short");

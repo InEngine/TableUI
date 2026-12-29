@@ -1,182 +1,118 @@
-/* Inline filter row, filter controls, enum multiselect. */
+/* Filter row under the header, its controls and their lists. */
 
 @layer components {
-    .table-ui__filter-field {
-        @apply flex min-w-[8rem] flex-col gap-1;
-    }
-
-    .table-ui__filter-label {
-        @apply text-xs font-medium text-gray-600 dark:text-gray-400;
-    }
-
-    .table-ui__filter-input {
-        @apply w-full min-w-[10rem] rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400/30 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:focus:ring-gray-500/40;
-    }
-
-    .table-ui__filter-input--narrow {
-        @apply min-w-[5.5rem] flex-1;
-    }
-
-    .table-ui__filter-input--datetime {
-        @apply min-w-[12rem] flex-1;
-    }
-
-    .table-ui__filter-range {
-        @apply flex w-full min-w-[10rem] max-w-md flex-wrap items-center gap-2;
-    }
-
-    /* py-2 matches `.table-ui__td` vertical padding on body rows (same rhythm as data cells). */
-    .table-ui__filter-select {
-        @apply w-full min-w-[10rem] rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-sm focus:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400/30 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:focus:ring-gray-500/40;
-    }
-
-    .table-ui__filter-enum-multi-option {
-        @apply text-gray-900 dark:text-gray-100;
-    }
-
-    .table-ui__filter-enum-multi-option:hover:not(.table-ui__filter-enum-multi-option--selected) {
-        @apply bg-gray-100 dark:bg-gray-800;
-    }
-
-    .table-ui__filter-enum-multi-option--selected {
-        background-color: var(--table-ui-primary, theme(colors.gray.600));
-        @apply text-white;
-    }
-
-    .table-ui__filter-enum-multi-option--selected:hover {
-        filter: brightness(0.92);
-    }
-
-    /*
-     * Inline filter strip: one tbody directly under the header, cells align with data columns.
-     */
     .table-ui__filter-row-tbody {
-        border-bottom-color: color-mix(in oklab, var(--table-ui-primary, theme(colors.gray.300)) 45%, transparent);
-        @apply border-b bg-gray-50/90 dark:border-gray-700 dark:bg-gray-900/40;
+        background-color: var(--tui-header);
+        border-bottom: 1px solid var(--tui-border);
     }
 
-    .table-ui__filter-row {
-        @apply align-top;
-    }
-
-    /*
-     * Single vertical rhythm for the filter row: equal padding top and bottom on every cell.
-     * Checkbox column matches body `.table-ui__td--select` (align-middle + px-2), not align-top.
-     */
     .table-ui__filter-row > td {
-        @apply py-2 align-top;
-    }
-
-    .table-ui__filter-row > td.table-ui__td--select {
-        @apply px-2 align-middle;
+        padding-top: 0.5rem;
+        padding-bottom: 0.75rem;
+        vertical-align: top;
     }
 
     .table-ui__td--filter {
-        /*
-         * w-0 + min-w-0: shrink contribution when paired with absolute filter controls (below).
-         */
-        @apply w-0 min-w-0 whitespace-normal;
+        @apply whitespace-normal;
+    }
+
+    .table-ui__td--filter-has-control {
+        min-width: 8.5rem;
     }
 
     /*
-     * Absolutely position the filter field so long multiselect text / flex min-width:auto chains do not
-     * participate in table column intrinsic sizing — column width stays driven by thead + tbody cells.
+     * A long choice must not widen its column. inline-size containment keeps the control out of the width of the
+     * column while the row still grows with its height.
      */
-    /*
-     * In-flow spacer inside the td (see filter-row.blade.php): table rows ignore height from absolutely
-     * positioned-only content — without this, the filter row collapses and clips the controls.
-     */
-    /*
-     * Row height must exceed the tallest filter control (multiselect trigger; wrapped summaries may use extra lines).
-     * Keep this modest so simple select filters match body-row density.
-     */
-    .table-ui__filter-cell-height-spacer {
-        /* Taller strip so typeahead input + applied chips below + enum search are not vertically squished (absolute controls sit in the td above this). */
-        @apply pointer-events-none min-h-[10rem] w-full shrink-0 select-none;
-    }
-
-    .table-ui__td--filter.table-ui__td--filter-has-control {
-        /*
-         * Do not use overflow-hidden here: it clips borders/shadows on filter controls. Width comes from
-         * left+right on .table-ui__filter-field (not width:100% + inset-x, which shifts content and clips).
-         */
-        @apply relative;
-    }
-
-    .table-ui__td--filter.table-ui__td--filter-has-control .table-ui__filter-field {
-        /*
-         * left-3 + right-3 defines width (avoid w-full with inset-x — 100% width + offset clips the right edge).
-         * Top inset matches py-2; max-h keeps stacked filters scrollable.
-         */
-        @apply absolute left-3 right-3 top-1.5 z-[5] flex h-max max-h-[min(24rem,calc(100vh-10.5rem))] min-h-0 w-auto max-w-none min-w-0 flex-col gap-1 overflow-x-hidden overflow-y-auto;
-    }
-
-    .table-ui__td--filter:not(.table-ui__td--filter-has-control) {
-        @apply overflow-hidden;
+    .table-ui__filter-field {
+        @apply flex min-w-0 flex-col gap-1;
     }
 
     .table-ui__td--filter .table-ui__filter-field {
-        @apply min-w-0;
+        contain: inline-size;
     }
 
-    .table-ui__td--filter .table-ui__filter-range {
-        @apply max-w-full min-w-0 flex-col flex-wrap items-stretch gap-1.5;
+    /* Kept for published views; the row now gets its height from the controls. */
+    .table-ui__filter-cell-height-spacer {
+        display: none;
     }
 
-    .table-ui__td--filter .table-ui__filter-input {
-        @apply min-w-0;
+    /* The header above already names the column. */
+    .table-ui__td--filter .table-ui__filter-label {
+        @apply sr-only;
     }
 
-    .table-ui__td--filter .table-ui__filter-autocomplete {
-        @apply min-w-0 max-w-full;
+    .table-ui__filter-label {
+        @apply text-xs font-medium;
+        color: var(--tui-muted);
     }
 
-    .table-ui__td--filter .table-ui__filter-input--narrow,
-    .table-ui__td--filter .table-ui__filter-input--datetime {
-        @apply min-w-0 w-full max-w-full flex-none box-border;
+    .table-ui__filter-input,
+    .table-ui__filter-select {
+        @apply box-border h-9 w-full min-w-0 px-2.5;
     }
 
-    .table-ui__td--filter .table-ui__filter-select {
-        @apply min-w-0;
+    .table-ui__filter-range {
+        @apply flex w-full min-w-0 flex-col items-stretch gap-1.5;
     }
 
-    .table-ui__td--filter .table-ui__filter-enum-multi {
-        @apply box-border min-h-0 w-full min-w-0 max-w-full;
-    }
-
-    .table-ui__td--filter .table-ui__filter-enum-multi-control {
-        @apply w-full max-w-full min-w-0;
-    }
-
-    .table-ui__td--filter .table-ui__filter-enum-multi-trigger {
-        @apply box-border grid w-full max-w-full min-w-0 items-start gap-1;
+    .table-ui__filter-enum-multi-trigger {
+        @apply grid cursor-pointer;
         grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    /*
-     * Summary text wraps within the column; no horizontal scrollbar (avoids widening / noisy UI).
-     */
-    .table-ui__td--filter .table-ui__filter-enum-multi-summary-scroll {
-        @apply min-h-5 min-w-0 overflow-hidden;
+    /* The wrapper clips long text; without this it would clip the focus ring too. */
+    .table-ui__filter-enum-multi,
+    .table-ui__filter-enum-multi-control {
+        overflow: visible;
     }
 
-    .table-ui__td--filter .table-ui__filter-typeahead-multi,
-    .table-ui__td--filter .table-ui__filter-typeahead-multi__stack {
-        @apply min-w-0 max-w-full overflow-x-hidden;
-    }
-
-    /*
-     * Applied filter chips below the control: one per row within the column (no horizontal scroll).
-     */
     .table-ui__filter-typeahead-multi-chips {
-        @apply flex max-h-[8rem] min-h-0 w-full min-w-0 max-w-full flex-col gap-1 overflow-x-hidden overflow-y-auto;
+        @apply flex max-h-32 min-h-0 w-full min-w-0 flex-col gap-1 overflow-y-auto overflow-x-hidden;
     }
 
     .table-ui__filter-typeahead-multi-chip {
-        @apply box-border flex w-full max-w-full min-w-0 shrink-0 items-center gap-1 justify-start;
+        @apply box-border flex w-full min-w-0 shrink-0 cursor-pointer items-center gap-1;
+        background-color: color-mix(in oklab, var(--tui-primary) 12%, var(--tui-surface));
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__filter-typeahead-multi-chip:hover {
+        background-color: color-mix(in oklab, var(--tui-primary) 22%, var(--tui-surface));
     }
 
     .table-ui__filter-typeahead-multi-chip-label {
         @apply min-w-0 flex-1 break-words leading-snug;
+    }
+
+    .table-ui__filter-dropdown-panel {
+        @apply shadow-lg;
+        background-color: var(--tui-surface);
+        color: var(--tui-text);
+        border: 1px solid var(--tui-border);
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__filter-panel-search {
+        background-color: var(--tui-surface);
+        border-bottom: 1px solid var(--tui-border);
+    }
+
+    .table-ui__filter-enum-multi-option {
+        @apply cursor-pointer;
+    }
+
+    .table-ui__filter-enum-multi-option:hover {
+        background-color: var(--tui-hover);
+    }
+
+    .table-ui__filter-enum-multi-option--selected,
+    .table-ui__filter-enum-multi-option--selected:hover {
+        background-color: var(--tui-primary);
+        color: var(--tui-on-primary);
+    }
+
+    .table-ui__filter-clear-actions-inner {
+        @apply flex justify-end;
     }
 }

@@ -86,7 +86,7 @@ trait ManagesBulkSelection
             return;
         }
 
-        $this->dispatch('tableui-bulk-action', action: $action, keys: $this->selectedRowKeys);
+        $this->dispatch('tableui-bulk-action', action: $this->bulkSnapshotFor($action)['name'] ?? $action, keys: $this->selectedRowKeys);
         $this->bulkActionSelection = '';
     }
 
@@ -95,13 +95,7 @@ trait ManagesBulkSelection
      */
     protected function bulkActionSelectionIsAllowed(): bool
     {
-        foreach ($this->actionSnapshots as $snapshot) {
-            if ($snapshot['bulk'] === true && $snapshot['name'] === $this->bulkActionSelection) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->bulkSnapshotFor($this->bulkActionSelection) !== null;
     }
 
     /**

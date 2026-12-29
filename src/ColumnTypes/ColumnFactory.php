@@ -25,8 +25,9 @@ final class ColumnFactory
     /**
      * @param  class-string<Column>  $columnClass
      * @param  string|null  $dualCanonicalKey  Second argument for {@see DualColumn} when reconstructing from {@see TableView} snapshots.
+     * @param  array<string, mixed>  $options  See {@see Column::options()}.
      */
-    public static function make(string $attributeKey, string $columnClass, ?string $dualCanonicalKey = null): Column
+    public static function make(string $attributeKey, string $columnClass, ?string $dualCanonicalKey = null, array $options = []): Column
     {
         $allowed = RegisteredColumnTypes::mergedColumnClasses();
 
@@ -40,14 +41,14 @@ final class ColumnFactory
             StringColumn::class => new StringColumn($attributeKey),
             TextColumn::class => new TextColumn($attributeKey),
             EnumColumn::class => new EnumColumn($attributeKey),
-            TimestampColumn::class => new TimestampColumn($attributeKey),
+            TimestampColumn::class => new TimestampColumn($attributeKey, ...$options),
             NumberColumn::class => new NumberColumn($attributeKey),
             IdColumn::class => new IdColumn($attributeKey),
             EmailColumn::class => new EmailColumn($attributeKey),
             DualColumn::class => self::makeDualColumn($attributeKey, $dualCanonicalKey),
             MoneyColumn::class => new MoneyColumn($attributeKey),
             PhoneColumn::class => new PhoneColumn($attributeKey),
-            default => self::makeCustomColumn($attributeKey, $columnClass),
+            default => self::makeCustomColumn($attributeKey, $columnClass, $options),
         };
     }
 
@@ -62,9 +63,14 @@ final class ColumnFactory
 
     /**
      * @param  class-string<Column>  $columnClass
+     * @param  array<string, mixed>  $options
      */
-    private static function makeCustomColumn(string $attributeKey, string $columnClass): Column
+    private static function makeCustomColumn(string $attributeKey, string $columnClass, array $options): Column
     {
+        if ($options !== []) {
+            return new $columnClass($attributeKey, ...$options);
+        }
+
         $reflection = new ReflectionClass($columnClass);
 
         if ($reflection->implementsInterface(BuildsColumnFromAttributeKey::class)) {

@@ -39,6 +39,14 @@ class TimestampColumn extends Column
     }
 
     /**
+     * @return array{dateOnly: bool, timeOnly: bool}
+     */
+    public function options(): array
+    {
+        return ['dateOnly' => $this->dateOnly, 'timeOnly' => $this->timeOnly];
+    }
+
+    /**
      * True when inferred from a {@code date} (not datetime/timestamp/time) schema column.
      */
     public function isDateOnly(): bool

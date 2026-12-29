@@ -5,7 +5,7 @@ namespace InEngine\TableUI\Support;
 /**
  * Display and {@code tel:} URLs for stored digits-only phone values. No external phone library:
  * NANP (US) uses optional {@code +1}, parentheses around area code, and {@code PPP-NNNN};
- * other lengths use a leading {@code +} and full digit string (same spirit as LTC storage rules).
+ * other lengths use a leading {@code +} and full digit string.
  */
 final class PhoneDisplayFormatter
 {

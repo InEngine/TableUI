@@ -1,9 +1,10 @@
-{{-- Unified toolbar: bulk controls (left), filters toggle (right). Clear filters lives in the filter row, not here. --}}
+{{-- Unified toolbar: search and bulk controls (left), filters toggle (right). Clear filters lives in the filter row, not here. --}}
 @php
     $showBulkToolbar = $this->hasBulkActionOptions && count($rows) > 0;
     $hasFilters = count($filterDefinitions) > 0;
+    $showSearch = $this->searchable && count($rows) > 0;
 @endphp
-@if ($showBulkToolbar || $hasFilters)
+@if ($showBulkToolbar || $hasFilters || $showSearch)
     <div
         @class([
             'table-ui__toolbar',
@@ -14,6 +15,9 @@
         role="toolbar"
         aria-label="{{ __('Table toolbar') }}"
     >
+        @if ($showSearch)
+            @include('tableui::components.table.search')
+        @endif
         @if ($showBulkToolbar)
             <div class="table-ui__toolbar-bulk">
                 @include('tableui::components.table.bulk-toolbar')

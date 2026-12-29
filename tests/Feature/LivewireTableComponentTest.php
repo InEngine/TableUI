@@ -822,7 +822,7 @@ it('removes selected rows from Livewire state after a bulk delete closure', func
 it('removes a row after a delete string target without a browser navigation', function (): void {
     $removed = [];
 
-    Route::get('/tableui-test/delete/{id}', function (string $id) use (&$removed): void {
+    Route::delete('/tableui-test/delete/{id}', function (string $id) use (&$removed): void {
         $removed[] = $id;
     });
 
@@ -855,9 +855,12 @@ it('patchRowsByKeys updates row attributes in Livewire state', function (): void
         new Column('user_name'),
         new Column('has_been_read'),
     ]));
+    $table->setActions(new Actions([
+        new UpdateAction('Unread', static fn (): ActionResponse => ActionResponse::patchRows(['id:10' => ['has_been_read' => false, 'read_at' => null]])),
+    ]));
 
     $component = Livewire::test(TableView::class, ['table' => $table])
-        ->call('patchRowsByKeys', ['id:10' => ['has_been_read' => false, 'read_at' => null]]);
+        ->call('runRowAction', 'update', 'id:10');
 
     expect($component->get('rows')[0]['has_been_read'])->toBeFalse()
         ->and($component->get('tableDataRevision'))->toBe(1);
@@ -1195,16 +1198,21 @@ it('applies highlight row emphasis from Options rowEmphasis closure', function (
 });
 
 it('clears bold emphasis after row payload is patched in Livewire state', function (): void {
+    $table = new Table([], null, new Options(
+        rowEmphasis: static fn (array $row): ?string => empty($row['has_been_read']) ? RowEmphasis::Bold->value : null,
+    ));
+    $table->setActions(new Actions([
+        new UpdateAction('Read', static fn (array $row): ActionResponse => ActionResponse::patchRowsForRows([$row], ['has_been_read' => true])),
+    ]));
+
     Livewire::test(TableView::class, [
-        'table' => new Table([], null, new Options(
-            rowEmphasis: static fn (array $row): ?string => empty($row['has_been_read']) ? RowEmphasis::Bold->value : null,
-        )),
+        'table' => $table,
         'headers' => ['Subject'],
         'rows' => [
             ['id' => 1, 'has_been_read' => false, 'Subject' => 'New message'],
         ],
     ])
         ->assertSeeHtml('table-ui__tr--emphasis-bold')
-        ->call('patchRowsByKeys', ['id:1' => ['has_been_read' => true]])
+        ->call('runRowAction', 'update', 'id:1')
         ->assertDontSeeHtml('table-ui__tr--emphasis-bold');
 });

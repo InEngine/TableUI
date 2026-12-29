@@ -34,6 +34,17 @@ class Column implements BuildsColumnFromAttributeKey, DefinesColumnRenderers, Pr
     }
 
     /**
+     * What this column was built with besides its key, as named arguments of the constructor and in simple values.
+     * The table keeps only this between requests, so a column class with options of its own has to return them here.
+     *
+     * @return array<string, mixed>
+     */
+    public function options(): array
+    {
+        return [];
+    }
+
+    /**
      * @return list<string>
      */
     public function requiredRowKeys(): array
@@ -46,7 +57,11 @@ class Column implements BuildsColumnFromAttributeKey, DefinesColumnRenderers, Pr
      */
     public function toLabel(): string
     {
-        return $this->formatAttributeKeyAsLabel($this->attributeKey);
+        $label = $this->formatAttributeKeyAsLabel($this->attributeKey);
+        // An app can translate the names of its columns in its JSON language files.
+        $translated = __($label);
+
+        return is_string($translated) ? $translated : $label;
     }
 
     /**

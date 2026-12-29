@@ -1,98 +1,219 @@
-/* Shell, sheet, toolbar regions, pagination block. */
+/* Theme, shell, toolbar, search, footer. */
 
 @layer components {
     /*
-     * Theme: config tableui.theme.primary / secondary set --table-ui-* on .table-ui via Blade (Tailwind --color-* palette).
+     * Theme. Hosts set --table-ui-* (config `tableui.theme`, or CSS on :root or any wrapper of a table).
+     * The --tui-* copies add the defaults, so the rest of the styles never needs a fallback or a dark variant.
      *
-     * Fills the host vertically when the parent establishes height (e.g. flex column + flex-1 / min-h-0, or h-full chain).
-     * flex-1 applies when .table-ui is a flex item; h-full when the parent has a definite height.
+     * The shell fills its host vertically when the parent establishes a height (flex column + min-h-0, or h-full).
      */
     .table-ui {
-        @apply flex h-full min-h-0 w-full min-w-0 flex-1 flex-col text-gray-900 dark:text-gray-100;
+        --tui-primary: var(--table-ui-primary, theme(colors.gray.600));
+        --tui-on-primary: var(--table-ui-on-primary, #fff);
+        --tui-secondary: var(--table-ui-secondary, theme(colors.blue.600));
+        --tui-danger: var(--table-ui-danger, theme(colors.red.600));
+        --tui-surface: var(--table-ui-surface, #fff);
+        --tui-header: var(--table-ui-header, theme(colors.gray.50));
+        --tui-text: var(--table-ui-text, theme(colors.gray.900));
+        --tui-muted: var(--table-ui-muted, theme(colors.gray.500));
+        --tui-border: var(--table-ui-border, theme(colors.gray.200));
+        --tui-stripe: var(--table-ui-stripe, color-mix(in oklab, var(--tui-header) 60%, var(--tui-surface)));
+        --tui-hover: var(--table-ui-hover, color-mix(in oklab, var(--tui-primary) 7%, var(--tui-surface)));
+        --tui-control: var(--table-ui-control, var(--tui-surface));
+        --tui-heading: var(--tui-primary);
+        --tui-radius: var(--table-ui-radius, 0.625rem);
+        --tui-control-radius: var(--table-ui-control-radius, 0.375rem);
+        --tui-cell-x: var(--table-ui-cell-x, 0.875rem);
+        --tui-cell-y: var(--table-ui-cell-y, 0.625rem);
+        --tui-font-size: var(--table-ui-font-size, 0.875rem);
+        --tui-control-border: color-mix(in oklab, var(--tui-text) 22%, var(--tui-border));
+        --tui-focus: color-mix(in oklab, var(--tui-primary) 35%, transparent);
+
+        @apply flex h-full min-h-0 w-full min-w-0 flex-1 flex-col;
+        color: var(--tui-text);
+
+        @variant dark {
+            --tui-surface: var(--table-ui-surface, theme(colors.gray.950));
+            --tui-header: var(--table-ui-header, theme(colors.gray.900));
+            --tui-text: var(--table-ui-text, theme(colors.gray.100));
+            --tui-muted: var(--table-ui-muted, theme(colors.gray.400));
+            --tui-border: var(--table-ui-border, theme(colors.gray.700));
+            --tui-danger: var(--table-ui-danger, theme(colors.red.400));
+            --tui-hover: var(--table-ui-hover, color-mix(in oklab, var(--tui-primary) 25%, var(--tui-surface)));
+            /* Dark brand colors stay readable on a dark surface. */
+            --tui-heading: color-mix(in oklab, var(--tui-primary) 45%, var(--tui-text));
+        }
     }
 
-    /*
-     * Scroll container around <table> only (toolbar stays visible). Overflow classes come from Blade.
-     * flex-1 + min-h-0 lets this region absorb remaining height below the toolbar so rows scroll inside the shell.
-     */
-    .table-ui__scroll {
-        @apply min-h-0 min-w-0 w-full max-w-full flex-1;
-    }
-
-    /*
-     * Vertical stack: bulk toolbar region, then gap, then scroll region + table.
-     */
     .table-ui__sheet {
-        @apply flex min-h-0 flex-1 flex-col gap-4;
+        @apply flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3;
+        container: table-ui / inline-size;
+    }
+
+    /* Only the table scrolls; toolbar and footer stay. */
+    .table-ui__scroll {
+        @apply min-h-0 min-w-0 w-full max-w-full flex-1 transition-opacity;
+        background-color: var(--tui-surface);
+        border: 1px solid var(--tui-border);
+        border-radius: var(--tui-radius);
+    }
+
+    .table-ui__scroll--busy {
+        @apply opacity-60;
     }
 
     .table-ui__toolbar {
-        @apply flex w-full shrink-0 flex-wrap items-end gap-x-4 gap-y-3;
-    }
-
-    .table-ui__toolbar--split {
-        @apply justify-between;
-    }
-
-    .table-ui__toolbar--bulk-only {
-        @apply justify-start;
-    }
-
-    .table-ui__toolbar--filters-only {
-        @apply justify-end;
+        @apply flex w-full shrink-0 flex-wrap items-center gap-3;
     }
 
     .table-ui__toolbar-bulk {
-        @apply flex min-w-0 flex-shrink-0 flex-wrap items-center gap-3;
+        @apply flex min-w-0 flex-wrap items-center gap-3;
     }
 
     .table-ui__toolbar-filters {
-        @apply flex min-w-0 flex-shrink flex-wrap items-end justify-end gap-4;
+        @apply ml-auto flex min-w-0 flex-wrap items-center justify-end gap-3;
     }
 
-    /*
-     * Pagination: sits below the scroll wrapper, aligned bottom-right (same sheet column as toolbar/table).
-     */
-    .table-ui__pagination {
-        @apply flex w-full shrink-0 justify-end;
+    .table-ui__search {
+        @apply relative min-w-0 flex-1 basis-56 sm:max-w-xs;
+    }
+
+    .table-ui__search-icon {
+        @apply pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5;
+        color: var(--tui-muted);
+    }
+
+    .table-ui__search-input {
+        @apply h-9 w-full appearance-none pl-9 pr-9;
+    }
+
+    /* The clear button of the browser would sit next to ours. */
+    .table-ui__search-input::-webkit-search-cancel-button {
+        display: none;
+    }
+
+    .table-ui__search-clear {
+        @apply absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center;
+        color: var(--tui-muted);
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__search-clear:hover {
+        color: var(--tui-text);
+    }
+
+    /* One look for everything a person types in or chooses from. */
+    .table-ui__search-input,
+    .table-ui__actions-select,
+    .table-ui__filter-input,
+    .table-ui__filter-select,
+    .table-ui__filter-enum-multi-trigger {
+        @apply text-sm outline-none;
+        background-color: var(--tui-control);
+        color: var(--tui-text);
+        border: 1px solid var(--tui-control-border);
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__search-input::placeholder,
+    .table-ui__filter-input::placeholder {
+        color: var(--tui-muted);
+        opacity: 1;
+    }
+
+    .table-ui__search-input:focus,
+    .table-ui__actions-select:focus,
+    .table-ui__filter-input:focus,
+    .table-ui__filter-select:focus,
+    .table-ui__filter-enum-multi-trigger:focus {
+        border-color: var(--tui-primary);
+        box-shadow: 0 0 0 3px var(--tui-focus);
+    }
+
+    /* Quiet buttons: filters, deselect, pager. */
+    .table-ui__filter-trigger,
+    .table-ui__deselect-all,
+    .table-ui__pagination-nav,
+    .table-ui__pagination-page {
+        @apply inline-flex h-9 cursor-pointer items-center justify-center gap-2 px-3 text-sm font-medium outline-none transition-colors;
+        background-color: var(--tui-control);
+        color: var(--tui-text);
+        border: 1px solid var(--tui-control-border);
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__filter-trigger:hover:not(:disabled),
+    .table-ui__deselect-all:hover:not(:disabled),
+    .table-ui__pagination-nav:hover:not(:disabled),
+    .table-ui__pagination-page:hover:not(:disabled) {
+        background-color: var(--tui-hover);
+    }
+
+    .table-ui__filter-trigger:focus-visible,
+    .table-ui__deselect-all:focus-visible,
+    .table-ui__pagination-nav:focus-visible,
+    .table-ui__pagination-page:focus-visible,
+    .table-ui__search-clear:focus-visible,
+    .table-ui__sort-button:focus-visible,
+    .table-ui__checkbox:focus-visible,
+    .table-ui .btn:focus-visible {
+        box-shadow: 0 0 0 3px var(--tui-focus);
+    }
+
+    .table-ui__filter-trigger:disabled,
+    .table-ui__pagination-nav:disabled {
+        @apply cursor-not-allowed opacity-45;
+    }
+
+    .table-ui__filter-count-badge {
+        @apply inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-none tabular-nums;
+        background-color: var(--tui-primary);
+        color: var(--tui-on-primary);
+    }
+
+    .table-ui__footer {
+        @apply flex w-full shrink-0 flex-wrap items-center justify-between gap-3;
+    }
+
+    .table-ui__row-count {
+        @apply text-sm tabular-nums;
+        color: var(--tui-muted);
     }
 
     .table-ui__pagination-inner {
-        @apply inline-flex items-center gap-1;
+        @apply inline-flex flex-wrap items-center gap-1;
     }
 
-    .table-ui__pagination-nav {
-        @apply inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white px-2 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-600 dark:bg-gray-950 dark:text-gray-200 dark:hover:bg-gray-900;
+    .table-ui__pagination-position {
+        @apply sr-only;
     }
 
+    .table-ui__page-size {
+        @apply inline-flex items-center gap-2 text-sm sm:ml-auto;
+        color: var(--tui-muted);
+    }
+
+    .table-ui__page-size-select {
+        @apply h-9 cursor-pointer rounded-md py-0 pl-2 pr-8 text-sm tabular-nums outline-none;
+        background-color: var(--tui-control);
+        color: var(--tui-text);
+        border: 1px solid var(--tui-control-border);
+        border-radius: var(--tui-control-radius);
+    }
+
+    .table-ui__page-size-select:focus-visible {
+        box-shadow: 0 0 0 3px var(--tui-focus);
+    }
+
+    .table-ui__pagination-nav,
     .table-ui__pagination-page {
-        @apply inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-950 dark:text-gray-200 dark:hover:bg-gray-900;
+        @apply min-w-9 px-2 tabular-nums;
     }
 
-    .table-ui__pagination-page--current {
-        @apply bg-gray-50 dark:bg-gray-900;
-        border-color: var(--table-ui-primary, theme(colors.gray.600));
-        color: var(--table-ui-primary, theme(colors.gray.600));
-    }
-
-    /*
-     * Active filter count on the Filters button: filled circle using theme primary (see {@see TableUiTheme}).
-     */
-    .table-ui__filter-count-badge {
-        @apply inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums leading-none text-white;
-        background-color: var(--table-ui-primary, theme(colors.gray.600));
-    }
-
-    .table-ui__filter-clear-actions {
-        /* padding from .table-ui__filter-row > td */
-        @apply align-top;
-    }
-
-    .table-ui__filter-clear-actions-inner {
-        @apply flex justify-end;
-    }
-
-    .table-ui__bulk-controls {
-        @apply flex flex-wrap items-center gap-3;
+    .table-ui__pagination-page--current,
+    .table-ui__pagination-page--current:hover:not(:disabled) {
+        background-color: var(--tui-primary);
+        border-color: var(--tui-primary);
+        color: var(--tui-on-primary);
     }
 }

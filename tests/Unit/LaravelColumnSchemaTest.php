@@ -14,7 +14,7 @@ it('maps mysql tinyint(1) column definitions to boolean', function (): void {
 
 it('returns abstract tokens from column metadata', function (): void {
     $tinyBool = LaravelColumnSchema::abstractTypeToken([
-        'name' => 'former_student',
+        'name' => 'former_member',
         'type' => 'tinyint(1)',
         'type_name' => 'tinyint',
         'nullable' => false,
@@ -42,8 +42,8 @@ it('returns abstract tokens from column metadata', function (): void {
 
 it('resolves by column name case-insensitively', function (): void {
     $map = [
-        'former_student' => [
-            'name' => 'former_student',
+        'former_member' => [
+            'name' => 'former_member',
             'type' => 'tinyint(1)',
             'type_name' => 'tinyint',
             'nullable' => false,
@@ -54,5 +54,5 @@ it('resolves by column name case-insensitively', function (): void {
         ],
     ];
 
-    expect(LaravelColumnSchema::abstractTypeForColumn($map, 'Former_Student'))->toBe('boolean');
+    expect(LaravelColumnSchema::abstractTypeForColumn($map, 'Former_Member'))->toBe('boolean');
 });

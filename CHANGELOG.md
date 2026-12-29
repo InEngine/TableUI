@@ -6,6 +6,19 @@ All notable changes to `TableUI` will be documented in this file.
 
 ### What's Changed
 
+* **Security:** the browser can no longer change the rows, columns or actions of a table. Before, it could send its own values for them, also a serialized closure. `removeRowsByKeys()` and `patchRowsByKeys()` are no longer public: return an `ActionResponse` instead
+* **Upgrade:** a `DeleteAction` with a text target now sends `DELETE` instead of `GET`. Register the route with `Route::delete()`, or set `tableui.delete_method` to `GET`
+* Two actions of the same class in one table: the chosen one runs, no longer always the first
+* The closure of a bulk action always gets a list of rows, also from the button in a row
+* Options of a column are kept: `new TimestampColumn('created_at', dateOnly: false)` shows the time, and time columns show the time. Own column classes return theirs from `options()`
+* Laravel Boost guideline and skill about this module
+* Viewers choose how many rows they want on a page (`tableui.page_sizes`). The choice counts for every table and is kept in the session, or in the account when the app binds `RemembersPageSize`
+* Tables fit their place and no longer scroll sideways: text wraps, and where there is too little room for the columns each row becomes a card with the column names
+* First and last page buttons when there are many pages. The default is 25 rows on a page (was 10)
+* Search box above every table. All words have to occur in a row, in any order and in any column. Turn it off with `tableui.search.enabled` or per table with `Options(searchable: false)`
+* Themes: colors, borders, radius, spacing and font size come from `config('tableui.theme')` or from `--table-ui-*` CSS variables. Colors may be theme names, hex values or `var(...)`
+* New look: calmer header and rows, a checkbox to select all, right-aligned numbers and a row count below the table. Works in dark mode
+* Rows that search or filters hide are no longer selected, so a bulk action cannot reach them
 * Actions: sync table rows in Livewire after row and bulk actions (#9) by @excellentingenuity in https://github.com/InEngine/TableUI/pull/34
   * `ActionResponse` (`removeRows` / `patchRows` / `none`, plus `*ForRows` helpers)
   * `action_id_key` config + `Options` / `TableRowActionId` for selection keys and `{id}` URL tokens

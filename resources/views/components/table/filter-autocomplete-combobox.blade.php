@@ -113,7 +113,7 @@
         x-show="open && filtered.length > 0"
         x-transition.opacity.duration.150ms
         id="{{ $fieldId }}-listbox"
-        class="table-ui__filter-autocomplete-panel table-ui__filter-dropdown-panel fixed overflow-y-auto rounded-md border border-gray-200 bg-white py-1 text-left text-sm shadow-lg ring-1 ring-black/5 dark:border-gray-600 dark:bg-gray-900 dark:ring-white/10"
+        class="table-ui__filter-autocomplete-panel table-ui__filter-dropdown-panel fixed overflow-y-auto py-1 text-left text-sm"
         :style="panelStyle"
         role="listbox"
         aria-label="{{ __('Suggestions') }}"
@@ -121,7 +121,7 @@
         <template x-for="(item, idx) in filtered" :key="idx">
             <li
                 role="option"
-                class="cursor-pointer px-3 py-1.5 text-gray-900 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800"
+                class="table-ui__filter-enum-multi-option cursor-pointer px-3 py-1.5"
                 @mousedown.prevent="choose(item)"
                 x-text="item"
             ></li>

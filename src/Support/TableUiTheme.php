@@ -66,6 +66,14 @@ final class TableUiTheme
     }
 
     /**
+     * Optional theme keys (config, snake_case) that hold a color. Unset ones keep the stylesheet's default, light and dark.
+     */
+    private const COLORS = ['on_primary', 'danger', 'surface', 'header', 'text', 'muted', 'border', 'stripe', 'hover', 'control'];
+
+    /** Optional theme keys that hold a CSS length. */
+    private const LENGTHS = ['radius', 'control_radius', 'cell_x', 'cell_y', 'font_size'];
+
+    /**
      * Inline {@code style} fragment for the root {@code .table-ui} wrapper (CSS variables only).
      */
     public static function inlineStyleAttribute(): string
@@ -76,14 +84,53 @@ final class TableUiTheme
             return '';
         }
 
-        $primary = self::sanitizeColorToken($theme['primary'] ?? null, 'gray-600');
-        $secondary = self::sanitizeColorToken($theme['secondary'] ?? null, 'blue-600');
+        $variables = [
+            'primary' => self::color($theme['primary'] ?? null) ?? 'var(--color-gray-600)',
+            'secondary' => self::color($theme['secondary'] ?? null) ?? 'var(--color-blue-600)',
+        ];
+        foreach (self::COLORS as $key) {
+            $variables[$key] = self::color($theme[$key] ?? null);
+        }
+        foreach (self::LENGTHS as $key) {
+            $variables[$key] = self::length($theme[$key] ?? null);
+        }
 
-        return sprintf(
-            '--table-ui-primary: var(--color-%1$s); --table-ui-secondary: var(--color-%2$s);',
-            $primary,
-            $secondary
-        );
+        $style = [];
+        foreach (array_filter($variables, is_string(...)) as $key => $value) {
+            $style[] = '--table-ui-'.str_replace('_', '-', $key).': '.$value.';';
+        }
+
+        return implode(' ', $style);
+    }
+
+    /** CSS for a color: a Tailwind token, a hex or functional color, or {@code var(--name)}. Null when it is none of these. */
+    public static function color(mixed $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+        $value = trim($value);
+
+        if (strtolower($value) === 'transparent'
+            || preg_match('/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value) === 1
+            || preg_match('/^var\(--[a-z0-9_-]+\)$/i', $value) === 1
+            || preg_match('/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([a-z0-9\s.,%\/+-]+\)$/i', $value) === 1) {
+            return $value;
+        }
+
+        $token = self::sanitizeColorToken($value, '');
+
+        return $token === '' ? null : 'var(--color-'.$token.')';
+    }
+
+    private static function length(mixed $value): ?string
+    {
+        if (! is_scalar($value) || is_bool($value)) {
+            return null;
+        }
+        $value = trim((string) $value);
+
+        return preg_match('/^(?:0|\d*\.?\d+(?:px|rem|em)|var\(--[a-z0-9_-]+\))$/i', $value) === 1 ? $value : null;
     }
 
     private static function stripLeadingUtilityPrefix(string $value): string
